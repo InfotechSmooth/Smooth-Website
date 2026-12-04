@@ -1,0 +1,463 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/* ==========================================================================
+   Design tokens
+   ==========================================================================
+   Visual direction note: this system borrows its *discipline* from premium
+   dev-tool marketing sites (Linear, Better Stack) — a tight type scale with
+   negative tracking on display sizes, a 4px spacing rhythm, hairline borders
+   instead of heavy drop shadows, and one accent color used sparingly — while
+   keeping Smooth Infotech's own director-approved palette (navy / blue /
+   emerald / slate, light canvas). Nothing here flips the site to a dark
+   theme; it tightens what was already approved.
+   ========================================================================== */
+
+:root {
+  --background: #ffffff;
+  --foreground: #0f172a;
+
+  /* Director-approved palette:
+     - navy (#0B1220): the one dark brand color, used for header/nav, hero
+       backgrounds, footer and other major "high-trust" dark sections.
+     - blue: Tailwind's built-in blue scale — blue-600 (#2563EB) is the
+       single chromatic accent (buttons, links, interactive highlights,
+       focus states) and nothing else. Used scarcely, never as a section
+       fill or card background.
+     - emerald: Tailwind's built-in emerald-500 (#10B981) for success /
+       compliance / positive-outcome accents only — used sparingly.
+     - slate: Tailwind's built-in slate scale for all neutral text,
+       backgrounds and borders (slate-900 headings/body, slate-500
+       secondary text, slate-200 borders, slate-50 page background).
+     Target visual ratio: ~60% neutral/white, ~25% navy, ~10% blue,
+     ~5% emerald + other accents. */
+  --color-navy: #0b1220;
+  --color-navy-ink: #060a12;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: "Inter", Arial, Helvetica, sans-serif;
+  --font-heading: "Plus Jakarta Sans", "Inter", Arial, Helvetica, sans-serif;
+
+  --color-navy: var(--color-navy);
+  --color-navy-ink: var(--color-navy-ink);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: "Inter", Arial, Helvetica, sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: "Plus Jakarta Sans", "Inter", Arial, Helvetica, sans-serif;
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee-scroll 40s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+  /* No movement on hover/press for visitors who ask for reduced motion
+     (colour and border changes still apply). */
+  .card-hover:hover,
+  .btn-primary:active,
+  .btn-secondary:active,
+  .btn-secondary-invert:active {
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   Shared component classes
+   ==========================================================================
+   One vocabulary for every page: a single button system, a single card
+   system, a single eyebrow/label treatment, consistent section rhythm.
+   Swap a token here and it is consistent everywhere, rather than hunting
+   through 14 pages of repeated utility strings.
+   ========================================================================== */
+
+@layer components {
+  /* --- Layout rhythm --------------------------------------------------- */
+  .container-page {
+    @apply mx-auto max-w-7xl px-6 lg:px-8;
+  }
+
+  .section-y {
+    @apply py-24 lg:py-32;
+  }
+
+  .section-y-lg {
+    @apply py-24 lg:py-32;
+  }
+
+  /* --- Eyebrow / section label ------------------------------------------ */
+  /* Plain label with a short accent rule, not a pill/bubble — avoids the
+     "badge on every section" look. */
+  .eyebrow {
+    @apply inline-flex items-center text-sm font-semibold text-blue-700;
+  }
+
+
+  .eyebrow-invert {
+    @apply text-blue-400;
+  }
+
+
+  .eyebrow-neutral {
+    /* slate-400 on a white/light background fails WCAG AA contrast
+       (2.63:1, needs 4.5:1 at this 12px size) — slate-600 passes
+       comfortably (~7.5:1) while staying visually muted. */
+    @apply text-slate-600;
+  }
+
+
+  /* --- Headline scale ---------------------------------------------------- */
+  .text-display-xl {
+    @apply font-heading font-extrabold tracking-tight text-slate-900;
+    font-size: 2.75rem;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+  @media (min-width: 1024px) {
+    .text-display-xl {
+      font-size: 3.75rem;
+    }
+  }
+
+  .text-display-lg {
+    @apply font-heading font-extrabold tracking-tight text-slate-900;
+    font-size: 2rem;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+  @media (min-width: 1024px) {
+    .text-display-lg {
+      font-size: 2.5rem;
+    }
+  }
+
+  .text-display-md {
+    @apply font-heading font-bold tracking-tight text-slate-900;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  @media (min-width: 1024px) {
+    .text-display-md {
+      font-size: 1.875rem;
+    }
+  }
+
+  /* --- Buttons ------------------------------------------------------------
+     8px radius across the board (not pill) — reads as precise/technical
+     rather than soft/consumer. No scale-bounce on hover; color/border shift
+     only. */
+  .btn-primary,
+  .btn-secondary,
+  .btn-secondary-invert,
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-[color,background-color,border-color,transform] duration-150 active:translate-y-px;
+  }
+
+  .btn-primary {
+    @apply bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800;
+  }
+
+  .btn-secondary {
+    @apply border border-slate-300 bg-white text-slate-900 hover:border-slate-400 hover:bg-slate-50;
+  }
+
+  .btn-secondary-invert {
+    @apply border border-white/15 bg-transparent text-white hover:border-white/30 hover:bg-white/5;
+  }
+
+  .btn-ghost {
+    @apply px-0 py-0 text-blue-600 hover:text-blue-700;
+  }
+
+  /* --- Cards --------------------------------------------------------------
+     Hairline border, 12px radius, restrained hover (border color + small
+     lift), no shadow-lg bounce. */
+  .card {
+    @apply rounded-2xl border border-slate-200/80 bg-white p-7 transition-all duration-150;
+  }
+
+  .card-hover {
+    @apply hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_8px_24px_-12px_rgba(15,23,42,0.18)];
+  }
+
+  .card-dark {
+    @apply rounded-xl border border-white/10 bg-white/[0.03] p-6 transition-all duration-150;
+  }
+
+  .card-dark-hover {
+    @apply hover:border-white/20 hover:bg-white/[0.05];
+  }
+
+  /* Icon tile — square-ish, outlined rather than a filled bubble. */
+  .icon-tile {
+    @apply flex shrink-0 items-center justify-start text-blue-600 [&>svg]:stroke-[1.5];
+  }
+
+  .icon-tile-invert {
+    @apply flex shrink-0 items-center justify-start text-blue-300 [&>svg]:stroke-[1.5];
+  }
+
+  /* --- Status / tag pills (pill radius reserved for these only) --------- */
+  .tag {
+    @apply inline-flex items-center rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600;
+  }
+
+  /* --- Surfaces ----------------------------------------------------------- */
+  .surface-navy {
+    background-color: var(--color-navy);
+  }
+
+  .surface-navy-ink {
+    background-color: var(--color-navy-ink);
+  }
+
+  /* --- Blog / rich-text content (Tailwind Typography) ---------------------
+     Re-tunes the default `prose` theme so long-form article bodies (Sanity
+     PortableText output) match the rest of the site's type system instead of
+     the plugin's own defaults: headings use font-heading + tight tracking,
+     links/bold use the single blue accent, and body copy matches the
+     slate-700 / leading-relaxed already used elsewhere on the article page. */
+  .prose-site {
+    --tw-prose-body: var(--color-foreground);
+    --tw-prose-headings: #0f172a;
+    --tw-prose-links: #2563eb;
+    --tw-prose-bold: #0f172a;
+    --tw-prose-bullets: #cbd5e1;
+    --tw-prose-quotes: #0f172a;
+    --tw-prose-quote-borders: #2563eb;
+    --tw-prose-counters: #64748b;
+    --tw-prose-hr: #e2e8f0;
+    --tw-prose-code: #0f172a;
+  }
+
+  .prose-site :is(h1, h2, h3, h4) {
+    @apply font-heading font-bold tracking-tight text-slate-900;
+  }
+
+  .prose-site a {
+    @apply font-medium text-blue-600 underline decoration-blue-200 underline-offset-2 hover:text-blue-700;
+  }
+
+  .prose-site blockquote {
+    @apply border-l-2 font-normal not-italic text-slate-700;
+  }
+}
+
+
+@keyframes story-fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes story-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ==========================================================================
+   Deep-space theme
+   ==========================================================================
+   The whole site sits over the fixed WebGL planet (SpaceBackdrop). Instead of
+   rewriting every component, this block re-maps the existing slate/white
+   utilities inside `.theme-space` to a dark, glassy version of the same
+   navy / blue / emerald palette. Remove the `theme-space` class in
+   app/(site)/layout.tsx to return to the light site.
+   ========================================================================== */
+
+:root {
+  --background: #040a1e;
+  --foreground: #f3f6ff;
+  --space-glass: rgba(12, 18, 38, 0.55);
+  --space-glass-2: rgba(16, 24, 48, 0.65);
+  --space-line: rgba(150, 175, 230, 0.16);
+}
+
+.theme-space {
+  /* Slate scale flipped so existing text-slate-900 etc. read as light-on-dark. */
+  --color-slate-50: rgba(255, 255, 255, 0.04);
+  --color-slate-100: rgba(255, 255, 255, 0.07);
+  --color-slate-200: rgba(150, 175, 230, 0.18);
+  --color-slate-300: #b8c3dc;
+  --color-slate-400: #b0bbd4;
+  --color-slate-500: #b4bfd8;
+  --color-slate-600: #c3cce2;
+  --color-slate-700: #cbd4e8;
+  --color-slate-800: #e4e9f6;
+  --color-slate-900: #f3f6ff;
+  --color-navy: #040a1e;
+}
+
+html {
+  background: #040a1e;
+}
+
+/* Sections: let the planet show through, with a soft glass tint */
+.theme-space .surface-navy,
+.theme-space .surface-navy-ink {
+  background-color: transparent;
+}
+.theme-space footer.surface-navy {
+  background-color: rgba(4, 10, 30, 0.94);
+  backdrop-filter: blur(10px);
+}
+.theme-space header.surface-navy {
+  background-color: rgba(4, 10, 30, 0.82);
+  backdrop-filter: blur(14px);
+}
+.theme-space .bg-slate-50 {
+  background-color: rgba(4, 10, 30, 0.18);
+}
+
+/* Cards and panels become glass */
+.theme-space .bg-white,
+.theme-space .card {
+  background-color: var(--space-glass);
+  backdrop-filter: blur(14px);
+  border-color: var(--space-line);
+}
+.theme-space .card-hover:hover {
+  background-color: var(--space-glass-2);
+  border-color: rgba(150, 175, 230, 0.32);
+  box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.7);
+}
+.theme-space .logo-white {
+  background-color: #ffffff;
+  backdrop-filter: none;
+}
+
+/* Buttons and tags */
+.theme-space .btn-secondary {
+  background-color: rgba(255, 255, 255, 0.04);
+  border-color: rgba(150, 175, 230, 0.3);
+  color: #f3f6ff;
+  backdrop-filter: blur(10px);
+}
+.theme-space .btn-secondary:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(150, 175, 230, 0.5);
+}
+.theme-space .btn-primary {
+  background-image: linear-gradient(180deg, #2563eb, #1d4ed8);
+  box-shadow: 0 10px 30px -10px rgba(58, 108, 255, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.theme-space .tag {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-color: var(--space-line);
+  color: #cbd4e8;
+}
+
+/* Accent text that was tuned for a white page */
+.theme-space .text-blue-600,
+.theme-space .text-blue-700,
+.theme-space .eyebrow {
+  color: #b3d1ff;
+}
+.theme-space .text-emerald-600,
+.theme-space .text-emerald-700 {
+  color: #34d399;
+}
+
+/* Readability over the moving planet */
+.theme-space h1,
+.theme-space h2 {
+  text-shadow: 0 2px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* Form fields */
+.theme-space input,
+.theme-space textarea,
+.theme-space select {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #f3f6ff;
+  border-color: rgba(150, 175, 230, 0.28);
+  color-scheme: dark;
+}
+.theme-space ::placeholder {
+  color: #7f8bab;
+}
+
+/* Long-form article body */
+.theme-space .prose-site {
+  --tw-prose-body: #cbd4e8;
+  --tw-prose-headings: #f3f6ff;
+  --tw-prose-links: #7cb3ff;
+  --tw-prose-bold: #f3f6ff;
+  --tw-prose-bullets: #5f6c8d;
+  --tw-prose-quotes: #f3f6ff;
+  --tw-prose-quote-borders: #3b82f6;
+  --tw-prose-counters: #9aa6c4;
+  --tw-prose-hr: rgba(150, 175, 230, 0.2);
+  --tw-prose-code: #f3f6ff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-space * {
+    scroll-behavior: auto !important;
+  }
+}
+
+.theme-space .bg-blue-50 {
+  background-color: rgba(59, 130, 246, 0.12);
+}
+.theme-space .border-blue-100,
+.theme-space .border-blue-200 {
+  border-color: rgba(96, 165, 250, 0.35);
+}
+.theme-space .btn-secondary {
+  background-color: rgba(4, 10, 30, 0.55);
+}
+
+/* Soft dark halo behind running text so it stays readable over bright planet areas */
+.theme-space p,
+.theme-space li,
+.theme-space h3 {
+  text-shadow: 0 1px 14px rgba(4, 10, 30, 0.85);
+}
+.theme-space .btn-primary,
+.theme-space .btn-secondary,
+.theme-space button,
+.theme-space input,
+.theme-space textarea {
+  text-shadow: none;
+}
+
+.theme-space .btn-ghost,
+.theme-space .btn-ghost:hover {
+  color: #b3d1ff;
+}
+.theme-space .btn-ghost:hover {
+  color: #c7dcff;
+}
+
+/* Full-width bands must not hide the 3D scene: only cards and panels are glass. */
+.theme-space section.bg-white,
+.theme-space section.bg-slate-50,
+.theme-space div.bg-white.section-y {
+  background: rgba(4, 10, 30, 0.18);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Dark headings that were written for a light page */
+.theme-space .text-navy {
+  color: #f3f6ff;
+}
