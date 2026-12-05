@@ -2,7 +2,6 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { preload } from "react-dom";
 import { usePathname } from "next/navigation";
 import { canRun3D } from "@/lib/gpu";
 import { sceneFor, type SceneId } from "./scenes/registry";
@@ -23,13 +22,6 @@ export default function SpaceBackdrop() {
   const ok = useSyncExternalStore(noop, canRun3D, () => false);
   const [go, setGo] = useState(false);
   const info = sceneFor(usePathname());
-  if (ok && info.id === "earth") {
-    // Fetch the small Earth textures straight away, in parallel with the 3D code.
-    preload("/planet/earth-day-1k.jpg", { as: "image" });
-    preload("/planet/earth-night-1k.webp", { as: "image" });
-    preload("/planet/earth-clouds-512.webp", { as: "image" });
-  }
-
   // Keep the previous scene on screen for a moment so the change cross-fades.
   const [st, setSt] = useState<{ cur: SceneId; prev: SceneId | null }>({ cur: info.id, prev: null });
   if (st.cur !== info.id) setSt({ cur: info.id, prev: st.cur });
@@ -63,7 +55,7 @@ export default function SpaceBackdrop() {
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-0"
         style={{
-          background: `${info.id === "earth" ? "radial-gradient(80% 50% at 50% 114%, rgba(90,200,255,0.6) 0%, rgba(40,160,120,0.35) 40%, transparent 68%), " : ""}radial-gradient(60% 45% at 50% 105%, rgba(${info.tint},0.35), transparent 70%), radial-gradient(40% 30% at 85% 5%, rgba(${info.tint},0.14), transparent 70%), #040a1e`,
+          background: `${info.id === "earth" ? "radial-gradient(80% 50% at 50% 114%, rgba(20,184,166,0.45) 0%, rgba(14,116,144,0.28) 40%, transparent 68%), " : ""}radial-gradient(60% 45% at 50% 105%, rgba(${info.tint},0.35), transparent 70%), radial-gradient(40% 30% at 85% 5%, rgba(${info.tint},0.14), transparent 70%), #040a1e`,
           transition: "background 0.6s ease",
         }}
       />
@@ -89,7 +81,7 @@ export default function SpaceBackdrop() {
       />
       {/* Small screens: text covers most of the view, so the Earth gets an extra soft shade there */}
       {info.id === "earth" && (
-        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-[rgba(4,10,30,0.42)] md:hidden" />
+        <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 bg-[rgba(4,10,30,0.22)] md:hidden" />
       )}
       {/* Centre focus: darkens only the middle, where text sits */}
       <div

@@ -54,7 +54,7 @@ export default function CinematicHero() {
 
       <motion.ul
         {...rise(0.45)}
-        className="container-page grid w-full gap-x-8 gap-y-3 py-6 text-sm text-slate-300 sm:grid-cols-3"
+        className="container-page grid w-full gap-x-8 gap-y-3 py-6 text-sm text-slate-300 max-sm:pr-20 sm:grid-cols-3"
       >
         {facts.map((f) => (
           <li key={f} className="flex items-start justify-center gap-2 sm:justify-start">

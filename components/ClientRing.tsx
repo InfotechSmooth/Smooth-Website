@@ -31,8 +31,24 @@ function Ring({ clients }: { clients: RingClient[] }) {
     if (!mount) return;
     let disposed = false;
     let cleanup = () => {};
+    let waitIo: IntersectionObserver | null = null;
 
     (async () => {
+      // Do nothing until the ring is close to the screen: this keeps three.js and ~2.5 MB of logo
+      // images out of the homepage's initial load (the ring sits well below the first screen).
+      await new Promise<void>((resolve) => {
+        waitIo = new IntersectionObserver(
+          ([en]) => {
+            if (en.isIntersecting) {
+              waitIo?.disconnect();
+              resolve();
+            }
+          },
+          { rootMargin: "300px 0px" },
+        );
+        waitIo.observe(mount);
+      });
+      if (disposed) return;
       const THREE = await import("three");
       if (disposed) return;
 
@@ -281,6 +297,7 @@ function Ring({ clients }: { clients: RingClient[] }) {
 
     return () => {
       disposed = true;
+      waitIo?.disconnect();
       cleanup();
     };
   }, [clients]);

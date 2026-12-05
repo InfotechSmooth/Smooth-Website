@@ -53,13 +53,15 @@ export default function Navbar() {
           className="text-white lg:hidden"
           onClick={() => setOpen(!open)}
           aria-label="Toggle menu"
+          aria-expanded={open}
+          aria-controls="mobile-menu"
         >
           {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
       </nav>
 
       {open && (
-        <div className="border-t border-white/[0.06] px-6 py-4 lg:hidden">
+        <div id="mobile-menu" className="border-t border-white/[0.06] px-6 py-4 lg:hidden">
           <div className="flex flex-col gap-4">
             {navLinks.map((link) => (
               <Link

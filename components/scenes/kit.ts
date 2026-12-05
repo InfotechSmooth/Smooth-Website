@@ -301,12 +301,12 @@ export function ground(scene: THREE.Scene, y: number, size = 40, ringColor = "#4
   limb(scene, y, ringColor);
   return g;
 }
-/** The curved edge of a planet below the stage: ties every product scene to the Earth used across the site. */
+/** The curved edge of a planet below the stage: ties every product scene to the Living Data Sphere used across the site (same teal-emerald rim). */
 export function limb(scene: THREE.Scene, y: number, color = "#4d8dff") {
   const m = new THREE.ShaderMaterial({
-    uniforms: { c: { value: new THREE.Color(color) } },
+    uniforms: { c: { value: new THREE.Color(color).lerp(new THREE.Color("#14b8a6"), 0.65) } },
     vertexShader: "varying vec3 n; varying vec3 v; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.); n = normalize(normalMatrix*normal); v = normalize(-mv.xyz); gl_Position = projectionMatrix*mv; }",
-    fragmentShader: "uniform vec3 c; varying vec3 n; varying vec3 v; void main(){ float r = pow(1.0-max(dot(n,v),0.0), 2.6); vec3 col = mix(vec3(0.015,0.04,0.12), c, r*0.9); col += vec3(0.55,0.8,1.0)*pow(r,6.0)*0.8; gl_FragColor = vec4(col,1.0); }",
+    fragmentShader: "uniform vec3 c; varying vec3 n; varying vec3 v; void main(){ float r = pow(1.0-max(dot(n,v),0.0), 2.6); vec3 col = mix(vec3(0.015,0.04,0.12), c, r*0.9); col += vec3(0.45,1.0,0.88)*pow(r,6.0)*0.7; gl_FragColor = vec4(col,1.0); }",
     fog: false,
   });
   const o = new THREE.Mesh(new THREE.SphereGeometry(60, 96, 48), m);

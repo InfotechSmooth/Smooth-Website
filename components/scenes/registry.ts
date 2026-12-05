@@ -38,7 +38,7 @@ const PRODUCT: Record<string, SceneInfo> = {
 const earth = (pose: "horizon" | "left" | "right", tint: string, veil: [number, number, number] = [0.28, 0.42, 0.52], focus = 0.3): SceneInfo => ({ id: "earth", tint, veil, focus, pose });
 
 export function sceneFor(pathname: string): SceneInfo {
-  if (pathname === "/") return { id: "earth", tint: "58,108,255", veil: [0.4, 0.26, 0.4], focus: 0, pose: "home" };
+  if (pathname === "/") return { id: "earth", tint: "58,108,255", veil: [0.4, 0.26, 0.4], focus: 0.32, pose: "home" };
   const m = pathname.match(/^\/products\/([^/]+)/);
   if (m && PRODUCT[m[1]]) return PRODUCT[m[1]];
   if (pathname.startsWith("/products")) return earth("horizon", "58,140,255", [0.24, 0.4, 0.52], 0.4);
