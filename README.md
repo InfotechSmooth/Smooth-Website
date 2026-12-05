@@ -45,7 +45,8 @@ Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/bui
 
 
 ## 3D visual direction (final iteration)
-- The Earth is the signature of the whole site. `PlanetScene` stays mounted across pages and glides between poses (`home`, `horizon`, `left`, `right`, defined in `PlanetScene.tsx`) chosen per route in `components/scenes/registry.ts`. It sinks and swings with scroll and follows the pointer slightly.
-- Product pages (SmartPayroll Cloud, SmartPayroll Desktop, SmartPFESIC, SmartFA, SmartPLS) load their own product scene from `components/scenes/`, each sitting on a curved planet horizon so it stays tied to the Earth identity.
-- General pages (products hub, services, about, security, resources, careers, contact, pricing, others) use the Earth only; the earlier object scenes for these pages were retired (copies kept outside the project).
+- The **Living Data Sphere** (`components/DataSphere.ts`) is the signature of the whole site. It replaces the earlier realistic Earth: ~26k instanced particles (9k on phones) in one draw call, a fine great-circle connection network, flowing latitude currents, pulses of light travelling through the network, a breathing radius and a soft rim glow. All motion is in shaders.
+- `PlanetScene` (kept by name) still owns the renderer, bloom, stars, scroll choreography and per-route poses (`home`, `horizon`, `left`, `right`), chosen in `components/scenes/registry.ts`. Scroll swings and scales the sphere exactly as the Earth did.
+- Product pages load their own product scene from `components/scenes/`, sitting on a teal-emerald curved horizon that matches the sphere's rim.
+- General pages use the sphere only. The old Earth implementation and its textures have been removed from the project.
 - Dev-only tooling (not part of the website): `.claude/`, `.claude-tools/`, `.mcp.json`. Exclude from deployment.

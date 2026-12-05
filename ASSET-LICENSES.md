@@ -17,21 +17,8 @@ about, resources, careers, network, security, calm) are generated in code. They 
 images or fonts**, so nothing in them needs a licence or attribution. The "photos" in the SmartPLS scene are plain
 colour gradients. The interface panels are illustrative drawings, not screenshots.
 
-## Earth textures (home page) — UNVERIFIED, needs your decision
-Files: `public/planet/earth-day-*.jpg`, `earth-night-*.webp`, `earth-clouds-*.webp` (resized copies of the three.js
-example images `earth_atmos_2048.jpg`, `earth_lights_2048.png`, `earth_clouds_1024.png`).
-- The three.js repository is MIT, but that licence is for the code. I found **no official credit, README or licence file
-  for these specific images** (December 2026 search). Other projects describe them only as "MIT, as distributed with
-  Three.js", which is an assumption, not a statement from the image authors.
-- Older community references say the Earth example textures come from planetpixelemporium.com and/or NASA Blue Marble
-  data. NASA imagery is generally free to use with credit; Planet Pixel Emporium has its own terms. The build
-  environment cannot reach either site, so I could not read the terms.
-- **Status: commercial usage rights cannot be verified.** I have not removed or replaced them.
-- Documented alternatives (each is a file swap in `public/planet/`, same file names, no code change):
-  1. NASA Visible Earth: Blue Marble (day), Black Marble / Earth's City Lights (night), Blue Marble clouds. NASA states
-     its imagery is free to use; keep the credit "NASA Earth Observatory" in the site footer or credits page.
-  2. A licensed texture pack bought by the company (requires your approval for any spend).
-  3. Self-generated: the existing procedural planet in `PlanetScene.tsx` (no textures; lower realism) as a fallback.
+## Earth textures — removed
+The home-page Earth was replaced by the Living Data Sphere, which is generated entirely in code. The former `public/planet/` Earth textures (licence never verified) were confirmed unreferenced and have been deleted from the project, so no licence question remains for them.
 
 ## Company, customer and product imagery — ownership/usage confirmation needed
 I have not changed, removed or replaced any of these.
