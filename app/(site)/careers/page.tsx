@@ -3,13 +3,14 @@ import { officeInfo } from "@/lib/data";
 import CtaBanner from "@/components/CtaBanner";
 import FadeIn from "@/components/FadeIn";
 import PageHero from "@/components/PageHero";
-import { pageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+import { pageMetadata, withAbsoluteTitle } from "@/lib/seo";
 
-export const metadata = pageMetadata({
+export const metadata: Metadata = withAbsoluteTitle(pageMetadata({
   title: "Careers at Smooth Infotech",
   description: "Open positions at Smooth Infotech — join our engineering, support, mobile and sales teams building payroll software for India.",
   path: "/careers",
-});
+}));
 
 const positions = [
   {

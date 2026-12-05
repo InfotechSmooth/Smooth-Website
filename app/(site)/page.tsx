@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { pageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+import { pageMetadata, withAbsoluteTitle } from "@/lib/seo";
 import RealDashboardShot from "@/components/RealDashboardShot";
 import Tilt3D from "@/components/Tilt3D";
 import CinematicHero from "@/components/CinematicHero";
@@ -14,12 +15,12 @@ import CtaBanner from "@/components/CtaBanner";
 import FadeIn from "@/components/FadeIn";
 import { industries } from "@/lib/data";
 
-export const metadata = pageMetadata({
+export const metadata: Metadata = withAbsoluteTitle(pageMetadata({
   title: "Payroll Software India | Smooth Infotech — SmartPayroll",
   description:
     "Payroll software, HRMS, PF/ESIC compliance and GST accounting software for businesses across India. Cloud and desktop payroll management with automatic statutory updates.",
   path: "",
-});
+}));
 
 export default function Home() {
   return (

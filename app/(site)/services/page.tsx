@@ -3,14 +3,15 @@ import Image from "next/image";
 import CtaBanner from "@/components/CtaBanner";
 import FadeIn from "@/components/FadeIn";
 import PageHero from "@/components/PageHero";
-import { pageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+import { pageMetadata, withAbsoluteTitle } from "@/lib/seo";
 
-export const metadata = pageMetadata({
+export const metadata: Metadata = withAbsoluteTitle(pageMetadata({
   title: "Payroll & Compliance Services | Smooth Infotech",
   description:
     "Payroll processing, attendance and leave management, PF/ESIC statutory compliance, GST accounting and implementation support for businesses across India.",
   path: "/services",
-});
+}));
 
 const services = [
   {

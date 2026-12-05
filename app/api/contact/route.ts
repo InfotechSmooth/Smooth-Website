@@ -147,6 +147,10 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
   }
+  // A JSON body of `null` (or any non-object) would otherwise throw below and surface as a 500.
+  if (typeof body !== "object" || body === null || Array.isArray(body)) {
+    return NextResponse.json({ error: "Invalid request body." }, { status: 400 });
+  }
 
   // Honeypot: real users never populate this hidden field.
   if (clean(body.website)) {

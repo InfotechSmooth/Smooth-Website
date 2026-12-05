@@ -319,6 +319,12 @@ html {
   background-color: rgba(4, 10, 30, 0.94);
   backdrop-filter: blur(10px);
 }
+/* The floating "Find your product" launcher is a navy button; the rule above made it see-through, so page
+   text showed through it. Give it the same navy as the footer (hover keeps its own colour). */
+.theme-space button.surface-navy:not(:hover) {
+  background-color: rgba(4, 10, 30, 0.94);
+  backdrop-filter: blur(10px);
+}
 .theme-space header.surface-navy {
   background-color: rgba(4, 10, 30, 0.82);
   backdrop-filter: blur(14px);

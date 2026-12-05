@@ -80,7 +80,7 @@ export default function SecurityPage() {
           </h2>
           <ul className="mt-8 grid grid-cols-1 gap-x-8 gap-y-4 sm:grid-cols-2">
             {dataHandling.map((item) => (
-              <li key={item} className="flex items-start gap-3">
+              <li key={item} className="flex items-start gap-3 max-sm:pr-14">
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" />
                 <span className="text-sm leading-relaxed text-slate-700">{item}</span>
               </li>

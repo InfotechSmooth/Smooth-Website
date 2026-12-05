@@ -70,3 +70,8 @@ export function breadcrumbJsonLd(trail: { name: string; path: string }[]) {
     })),
   };
 }
+
+/** For pages whose title already contains the brand: stops the root "%s | Smooth Infotech" template adding it twice. */
+export function withAbsoluteTitle(m: Metadata): Metadata {
+  return { ...m, title: { absolute: String(m.title) } };
+}
