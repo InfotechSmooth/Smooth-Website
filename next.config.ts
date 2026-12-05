@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 
 // --- Security headers --------------------------------------------------
 // Enforced immediately (purely additive, cannot break existing scripts,
-// forms or the Sanity Studio admin UI at /studio).
+// forms).
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
@@ -26,18 +26,17 @@ const securityHeaders = [
 // Shipped in Report-Only mode first, as instructed: it logs violations via
 // the browser console / report-uri without blocking anything, so nothing
 // currently on the site (framer-motion, styled-components' injected
-// <style> tags, the JSON-LD blocks, the Resend-backed contact form, the
-// WhatsApp link, Sanity's CDN images) can be broken by it. Once the site
+// <style> tags, the JSON-LD blocks, the SMTP-backed contact form, the
+// WhatsApp link) can be broken by it. Once the site
 // has run with this for a while with no unexpected violations, swap the
-// header key below to "Content-Security-Policy" to enforce it. Excludes
-// /studio so the Sanity Studio admin app is never affected.
+// header key below to "Content-Security-Policy" to enforce it.
 const contentSecurityPolicy = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: https://cdn.sanity.io",
+  "img-src 'self' data:",
   "font-src 'self' data:",
-  "connect-src 'self' https://*.sanity.io https://*.api.sanity.io",
+  "connect-src 'self'",
   // The /contact page embeds a Google Maps iframe — without this, enforcing
   // the policy later would silently blank the map (confirmed via an actual
   // Report-Only violation on that page during this audit).
@@ -50,16 +49,6 @@ const contentSecurityPolicy = [
 
 const nextConfig: NextConfig = {
   images: {
-    // Sanity-hosted blog images (resources/[slug]) are served from
-    // cdn.sanity.io — without this, next/image cannot optimize them at
-    // runtime and the image requests 400.
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "cdn.sanity.io",
-        pathname: "/images/**",
-      },
-    ],
     formats: ["image/avif", "image/webp"],
   },
 
@@ -70,7 +59,7 @@ const nextConfig: NextConfig = {
         headers: securityHeaders,
       },
       {
-        source: "/((?!studio).*)",
+        source: "/:path*",
         headers: [
           { key: "Content-Security-Policy-Report-Only", value: contentSecurityPolicy },
         ],

@@ -12,8 +12,7 @@ Reviewed December 2026. "Verified" means I read the licence text or the package'
 | framer-motion, next, react | MIT | Yes | Verified. |
 
 ## 3D scenes added in this release
-All page scenes in `components/scenes/` (payroll, desktop, compliance, accounting, photo lab, products hub, services,
-about, resources, careers, network, security, calm) are generated in code. They use **no downloaded models, textures,
+All page scenes in `components/scenes/` (the five product particle motifs) and the Living Data Sphere are generated in code. They use **no downloaded models, textures,
 images or fonts**, so nothing in them needs a licence or attribution. The "photos" in the SmartPLS scene are plain
 colour gradients. The interface panels are illustrative drawings, not screenshots.
 
