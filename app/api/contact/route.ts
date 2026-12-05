@@ -1,22 +1,37 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Resend } from "resend";
+import nodemailer from "nodemailer";
 import { officeInfo } from "@/lib/data";
 
-const resendApiKey = process.env.RESEND_API_KEY;
-const resend = resendApiKey ? new Resend(resendApiKey) : null;
+export const runtime = "nodejs";
 
-// Enquiries are delivered to info@smoothinfotech.com (officeInfo.email).
-//
-// IMPORTANT: Resend's shared testing sender (onboarding@resend.dev) can only
-// deliver to the email address of the Resend ACCOUNT itself, so it cannot reach
-// info@smoothinfotech.com. To deliver there, verify the sending domain in the
-// Resend dashboard and set, in the server environment:
-//   RESEND_FROM    e.g. "Smooth Infotech <leads@notifications.smoothinfotech.com>"
-// Optional, for testing only: LEAD_NOTIFY_TO overrides the recipient. Leave it
-// UNSET in production so enquiries always go to info@smoothinfotech.com.
-const FROM_ADDRESS =
-  process.env.RESEND_FROM?.trim() || "SmartPayroll Website <onboarding@resend.dev>";
+// Enquiries are sent through the company's Hiox mailbox over SMTP and delivered
+// to info@smoothinfotech.com (officeInfo.email). Set these in the server
+// environment (never in the code or GitHub):
+//   SMTP_HOST   e.g. mail.smoothinfotech.com
+//   SMTP_PORT   465 (SSL)
+//   SMTP_USER   info@smoothinfotech.com
+//   SMTP_PASS   the mailbox password
+// Optional: SMTP_FROM (defaults to SMTP_USER), LEAD_NOTIFY_TO (testing only;
+// leave unset so enquiries always go to info@smoothinfotech.com).
+const SMTP_HOST = process.env.SMTP_HOST?.trim();
+const SMTP_PORT = Number(process.env.SMTP_PORT?.trim() || 465);
+const SMTP_USER = process.env.SMTP_USER?.trim();
+const SMTP_PASS = process.env.SMTP_PASS;
+const FROM_ADDRESS = process.env.SMTP_FROM?.trim() || SMTP_USER || "";
 const NOTIFY_TO = process.env.LEAD_NOTIFY_TO?.trim() || officeInfo.email;
+const smtpConfigured = Boolean(SMTP_HOST && SMTP_USER && SMTP_PASS);
+
+const transporter = smtpConfigured
+  ? nodemailer.createTransport({
+      host: SMTP_HOST,
+      port: SMTP_PORT,
+      secure: SMTP_PORT === 465,
+      auth: { user: SMTP_USER, pass: SMTP_PASS },
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 15_000,
+    })
+  : null;
 
 type ContactPayload = {
   name: string;
@@ -173,15 +188,15 @@ export async function POST(request: NextRequest) {
     message: clean(body.message) || undefined,
   };
 
-  // No Resend API key configured. In local development this is normal, so the
-  // form reports success. In production it means enquiries would be lost, so
-  // say so instead of showing a false "thanks". Never log the visitor's details.
-  if (!resend) {
+  // SMTP not configured. In local development this is normal, so the form
+  // reports success. In production it means enquiries would be lost, so say so
+  // instead of showing a false "thanks". Never log the visitor's details.
+  if (!transporter) {
     if (process.env.NODE_ENV !== "production") {
-      console.warn("Contact form submitted but RESEND_API_KEY is not set; no email sent (development).");
+      console.warn("Contact form submitted but SMTP is not configured; no email sent (development).");
       return NextResponse.json({ ok: true, emailSent: false });
     }
-    console.error("Contact form submitted but RESEND_API_KEY is not set; enquiry could not be delivered.");
+    console.error("Contact form submitted but SMTP is not configured; enquiry could not be delivered.");
     return NextResponse.json(
       { error: "We couldn't send your request right now. Please try again or call us directly." },
       { status: 502 }
@@ -189,29 +204,19 @@ export async function POST(request: NextRequest) {
   }
 
   try {
-    // The Resend SDK reports API failures (invalid key, unverified sender or
-    // domain, rejected recipient) by RETURNING { error } rather than throwing,
-    // so both outcomes must be checked or failures look like successes.
-    const { error } = await resend.emails.send({
-      from: FROM_ADDRESS,
+    const oneLine = (v: string) => v.replace(/[\r\n]+/g, " ");
+    await transporter.sendMail({
+      from: `"Smooth Infotech Website" <${FROM_ADDRESS}>`,
       to: NOTIFY_TO,
       replyTo: sanitized.email,
-      subject: `New demo request: ${sanitized.name}${sanitized.company ? ` (${sanitized.company})` : ""}`,
+      subject: oneLine(`New demo request: ${sanitized.name}${sanitized.company ? ` (${sanitized.company})` : ""}`),
       html: buildEmailHtml(sanitized),
     });
-    if (error) {
-      console.error(`Contact form email rejected by Resend (${error.name ?? "unknown"}, status ${error.statusCode ?? "n/a"})`);
-      return NextResponse.json(
-        { error: "We couldn't send your request right now. Please try again or call us directly." },
-        { status: 502 }
-      );
-    }
-
     return NextResponse.json({ ok: true, emailSent: true });
-  } catch {
-    // Network/SDK failure. The error object is not logged because it can echo
-    // request details (including the visitor's information).
-    console.error("Contact form email send failed (network or SDK error).");
+  } catch (err) {
+    // SMTP failure (login, network, rejected recipient). Only the error code is
+    // logged; the error object can echo request details (the visitor's information).
+    console.error(`Contact form email send failed (SMTP ${(err as { code?: string })?.code ?? "error"}).`);
     return NextResponse.json(
       { error: "We couldn't send your request right now. Please try again or call us directly." },
       { status: 502 }

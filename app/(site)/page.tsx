@@ -104,8 +104,8 @@ export default function Home() {
 
           <FadeIn delay={0.15}>
             <div className="mt-16 border-t border-slate-200 pt-10 text-center">
-              <p className="eyebrow eyebrow-neutral justify-center">
-                trusted across every sector
+              <p className="eyebrow eyebrow-neutral justify-center uppercase tracking-[0.14em]">
+                Trusted across every sector
               </p>
               <div className="mt-5 flex flex-wrap justify-center gap-2.5">
                 {industries.map((industry) => (

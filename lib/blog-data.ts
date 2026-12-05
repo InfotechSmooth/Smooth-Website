@@ -130,4 +130,72 @@ export const blogPosts: BlogPost[] = [
       "For growing businesses, the goal isn't just recording what happened — it's making sure what gets filed is reconcilable, defensible, and doesn't require a scramble every quarter. That's the gap dedicated GST accounting software is built to close.",
     ],
   },
+  {
+    slug: "payroll-compliance-calendar-monthly-quarterly-annual",
+    title: "A Payroll Compliance Calendar: What Repeats Every Month, Quarter and Year",
+    excerpt:
+      "Most payroll penalties come from a missed routine, not a hard rule. Here is how to organise statutory work by how often it repeats.",
+    category: "Compliance",
+    readTime: "5 min read",
+    publishedAt: "2026-10-06",
+    body: [
+      "Payroll compliance in India is less about any single difficult rule and more about a steady rhythm of routine tasks. When one of them is missed, the penalty is usually for lateness, not for getting something wrong.",
+      "A useful way to organise the work is by how often it repeats. Every month, payroll has to be processed and the deductions it produces have to be paid and reported: Provident Fund, ESIC where applicable, Professional Tax in the states that levy it, and tax deducted at source on salaries.",
+      "Every quarter, TDS on salary is reported through the quarterly return, which is a good moment to check that every employee's PAN, deductions and challan details match what was actually paid during the quarter.",
+      "Once a year, employers close the financial year with employee tax statements, annual returns where they apply, and a review of how salary structures, wage thresholds and state registrations changed during the year.",
+      "The exact due dates, forms and thresholds are set by the EPFO, ESIC, the Income Tax Department and each state, and they are revised from time to time. Treat any calendar, including one in this article, as a starting point and confirm current dates against the latest official notifications.",
+      "A shared calendar with an owner named for each task, and a reminder a few days before every due date, removes most last-minute scrambles. Payroll software that produces the returns and challans from the same data used to run payroll also helps, because the figures cannot drift apart.",
+    ],
+  },
+  {
+    slug: "payroll-processing-checklist-before-you-run-payroll",
+    title: "Before You Run Payroll: A Pre-Processing Checklist",
+    excerpt:
+      "Most payroll errors are visible before payroll is run. A short checklist of inputs to confirm each month saves corrections later.",
+    category: "Payroll",
+    readTime: "4 min read",
+    publishedAt: "2026-10-27",
+    body: [
+      "Correcting a payroll error after salaries are paid is slower and more awkward than catching it beforehand. A short checklist, followed every month, prevents most of them.",
+      "Start with people changes: new joiners, resignations and exits, transfers between branches or departments, and anyone whose bank details have changed. A joiner missed here is paid late, and an exit missed here is paid in error.",
+      "Next, confirm attendance and leave. Loss of pay days, unapproved leave and holiday changes should be final before payroll starts, because changing them later means reprocessing.",
+      "Then check pay changes: salary revisions, new allowances, arrears, incentives, reimbursements and loan or advance recoveries. Ask who approved each change and that it takes effect from the right month.",
+      "Finally, review the output before approving it. Compare this month's total with last month's, look at any employee whose net pay moved sharply, and check a sample of payslips against the inputs.",
+      "Keep a record of what was checked and who approved it. If a question comes up months later, that record shows what was decided and why.",
+    ],
+  },
+  {
+    slug: "keeping-payroll-records-audit-ready",
+    title: "Keeping Payroll Records Audit-Ready Without Extra Effort",
+    excerpt:
+      "An audit or an employee query is easy to handle when payroll records are consistent and easy to find. Here is what to keep, and how.",
+    category: "Compliance",
+    readTime: "4 min read",
+    publishedAt: "2026-11-10",
+    body: [
+      "Payroll records are rarely looked at until someone asks for them. That someone might be an auditor, a statutory inspector, a new finance head or an employee who wants to know how a deduction was calculated.",
+      "The records worth keeping in good order are the salary structure for each employee and its history of changes, the monthly payroll register, payslips, the challans and returns filed for each statutory deduction, and proof of payment.",
+      "Consistency matters more than volume. If the figures in the payroll register, the payslips and the returns agree with each other for every month, most questions can be answered in minutes.",
+      "Keep changes traceable. A salary revision should be recorded with its effective date and who approved it, not overwritten in place, so that past months can still be explained.",
+      "How long each record must be kept, and in what form, depends on the law that applies to it. Check the retention requirements for each statute with your advisor and keep records at least that long.",
+      "Records should also be protected. Limit who can see salary data and keep backups, since payroll files hold some of the most sensitive information a business has about its people.",
+    ],
+  },
+  {
+    slug: "multi-branch-payroll-keeping-every-location-consistent",
+    title: "Multi-Branch Payroll: Keeping Every Location Consistent",
+    excerpt:
+      "Once a business has more than one branch, payroll differences between locations become compliance risks. Here is how to keep them under control.",
+    category: "Payroll",
+    readTime: "5 min read",
+    publishedAt: "2026-11-24",
+    body: [
+      "A second branch makes payroll more than twice as hard. Every location brings its own people, working patterns and sometimes its own state rules, and small differences can build up unnoticed.",
+      "Start with a single, shared salary structure and approval process for the whole business, and allow variations by branch only where there is a reason for them. Differences that nobody can explain become disputes and audit findings.",
+      "Keep location details correct for every employee. State-level obligations such as Professional Tax depend on where a person works, so a transfer or a new branch must be reflected in payroll the month it happens.",
+      "Decide who owns what. Branch managers usually know attendance and leave first, while the head office should own approval and statutory filing, so nothing is processed twice or falls between teams.",
+      "Look at the numbers by branch as well as in total. A branch whose payroll cost or headcount moves differently from the others is worth a question before it becomes a problem.",
+      "Spreadsheets sent between branches are where versions diverge. Payroll software that keeps all branches in one place, with one set of rules and one set of records, makes consistency the default rather than something that depends on discipline.",
+    ],
+  },
 ];

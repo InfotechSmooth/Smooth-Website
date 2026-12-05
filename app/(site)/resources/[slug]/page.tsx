@@ -1,18 +1,13 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { PortableText } from "@portabletext/react";
-import { getAllPostSlugs, getPostBySlug } from "@/lib/sanity-posts";
-import { urlForImage } from "@/sanity/lib/image";
+import { getAllPostSlugs, getPostBySlug } from "@/lib/posts";
 import CtaBanner from "@/components/CtaBanner";
 import { pageMetadata, breadcrumbJsonLd } from "@/lib/seo";
 
-export const revalidate = 60;
-
 export async function generateStaticParams() {
-  const slugs = await getAllPostSlugs();
+  const slugs = getAllPostSlugs();
   return slugs.map((slug) => ({ slug }));
 }
 
@@ -22,13 +17,12 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = await getPostBySlug(slug);
+  const post = getPostBySlug(slug);
   if (!post) return {};
   return pageMetadata({
     title: post.title,
     description: post.excerpt,
     path: `/resources/${slug}`,
-    image: post.coverImage ? urlForImage(post.coverImage).width(1200).height(630).url() : undefined,
   });
 }
 
@@ -38,7 +32,7 @@ export default async function BlogPostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = await getPostBySlug(slug);
+  const post = getPostBySlug(slug);
   if (!post) notFound();
 
   const breadcrumbs = breadcrumbJsonLd([
@@ -80,19 +74,10 @@ export default async function BlogPostPage({
           {post.title}
         </h1>
 
-        {post.coverImage && (
-          <div className="relative mt-8 aspect-[16/9] w-full overflow-hidden rounded-xl">
-            <Image
-              src={urlForImage(post.coverImage).width(1200).height(675).url()}
-              alt={post.title}
-              fill
-              className="object-cover"
-            />
-          </div>
-        )}
-
         <div className="prose prose-slate prose-site mt-8 max-w-none prose-p:text-slate-700 prose-p:leading-relaxed">
-          <PortableText value={post.body} />
+          {post.body.map((paragraph, i) => (
+            <p key={i}>{paragraph}</p>
+          ))}
         </div>
       </article>
 

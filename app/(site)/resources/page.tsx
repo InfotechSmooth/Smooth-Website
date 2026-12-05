@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { ArrowRight, BookOpen } from "lucide-react";
-import { getAllPosts } from "@/lib/sanity-posts";
+import { getAllPosts } from "@/lib/posts";
 import CtaBanner from "@/components/CtaBanner";
 import FadeIn from "@/components/FadeIn";
 import PageHero from "@/components/PageHero";
 import { pageMetadata } from "@/lib/seo";
 
-export const revalidate = 60;
 
 export const metadata = pageMetadata({
   title: "Payroll & Compliance Guides",
@@ -16,7 +15,7 @@ export const metadata = pageMetadata({
 });
 
 export default async function ResourcesPage() {
-  const posts = await getAllPosts();
+  const posts = getAllPosts();
   const [featured, ...rest] = posts;
 
   return (
