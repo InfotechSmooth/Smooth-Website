@@ -9,11 +9,11 @@ export type SceneId =
 
 type Loader = () => Promise<{ default: Factory }>;
 export const loaders: Record<Exclude<SceneId, "earth">, Loader> = {
-  payrollCloud: () => import("./payrollCloud"),
-  payrollDesktop: () => import("./payrollDesktop"),
-  compliance: () => import("./compliance"),
-  accounting: () => import("./accounting"),
-  photolab: () => import("./photolab"),
+  payrollCloud: () => import("./motifs").then((m) => ({ default: m.cloud })),
+  payrollDesktop: () => import("./motifs").then((m) => ({ default: m.desktop })),
+  compliance: () => import("./motifs").then((m) => ({ default: m.shield })),
+  accounting: () => import("./motifs").then((m) => ({ default: m.bars })),
+  photolab: () => import("./motifs").then((m) => ({ default: m.photos })),
 };
 
 export type SceneInfo = {

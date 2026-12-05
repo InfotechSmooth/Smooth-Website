@@ -1,12 +1,12 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
-import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion";
-import { Check, X } from "lucide-react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { motion } from "framer-motion";
+import { Check, ChevronLeft, ChevronRight, Pause, Play, X } from "lucide-react";
 import ProblemSolution from "./ProblemSolution";
 
 /**
- * Four-beat scroll story: each beat pairs one real pain point with how
+ * Four-beat click-through carousel (arrows, step list, swipe, keyboard, pause control): each beat pairs one real pain point with how
  * SmartPayroll answers it. It is a true sequence (the payroll month), so the
  * step rail is meaningful. Reduced-motion users get the static comparison.
  */
@@ -189,82 +189,154 @@ function ReviewVisual() {
 
 const visuals = [CalculateVisual, FileVisual, PayVisual, ReviewVisual];
 
+const AUTO_MS = 7000;
+
 export default function ScrollStory() {
   // Server snapshot is false, so hydration matches; the client then switches if needed.
   const reduce = useSyncExternalStore(subscribe, () => window.matchMedia(QUERY).matches, () => false);
-  const ref = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const [playing, setPlaying] = useState(true);
+  const [held, setHeld] = useState(false); // pointer/focus is on the carousel
+  const touchX = useRef<number | null>(null);
+  const n = beats.length;
+  const go = (i: number) => setActive(((i % n) + n) % n);
 
-  const railScale = useSpring(useTransform(scrollYProgress, [0, 1], [0.04, 1]), { stiffness: 120, damping: 30 });
-
-  useMotionValueEvent(scrollYProgress, "change", (v) => {
-    setActive(Math.min(beats.length - 1, Math.max(0, Math.floor(v * beats.length))));
-  });
+  // Gentle auto-advance; stops while the visitor hovers/focuses it, or after they press Pause.
+  useEffect(() => {
+    if (reduce || !playing || held) return;
+    const t = window.setTimeout(() => setActive((a) => (a + 1) % n), AUTO_MS);
+    return () => window.clearTimeout(t);
+  }, [active, playing, held, reduce, n]);
 
   if (reduce) return <ProblemSolution />;
 
+  const V = visuals[active];
+  const b = beats[active];
+
   return (
-    <section ref={ref} className="surface-navy relative" style={{ height: `${beats.length * 85 + 40}vh` }}>
-      <div className="sticky top-0 flex h-[100svh] items-center overflow-hidden">
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{ background: "radial-gradient(50% 50% at 80% 50%, rgba(37,99,235,0.22), transparent 70%)" }}
-        />
-        <div className="container-page relative grid w-full gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
-          <div>
-            <p className="eyebrow eyebrow-invert">From spreadsheet payroll to something you can trust</p>
-            <div className="relative mt-8 pl-6">
-              <div className="absolute bottom-1 left-0 top-1 w-px bg-white/10" aria-hidden="true">
-                <motion.div className="h-full w-px origin-top bg-emerald-400" style={{ scaleY: railScale }} />
-              </div>
-            <ol className="space-y-2">
-              {beats.map((b, i) => (
-                <li key={b.stage} className="flex items-center gap-4">
+    <section
+      className="surface-navy relative overflow-hidden py-20 lg:py-28"
+      aria-roledescription="carousel"
+      aria-label="From spreadsheet payroll to something you can trust"
+      onMouseEnter={() => setHeld(true)}
+      onMouseLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={() => setHeld(false)}
+      onKeyDown={(e) => {
+        if (e.key === "ArrowRight") go(active + 1);
+        if (e.key === "ArrowLeft") go(active - 1);
+      }}
+    >
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{ background: "radial-gradient(50% 50% at 80% 50%, rgba(37,99,235,0.22), transparent 70%)" }}
+      />
+      <div className="container-page relative grid w-full gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
+        <div>
+          <p className="eyebrow eyebrow-invert">From spreadsheet payroll to something you can trust</p>
+          <ol className="mt-8 space-y-2">
+            {beats.map((beat, i) => (
+              <li key={beat.stage}>
+                <button
+                  type="button"
+                  onClick={() => go(i)}
+                  aria-current={i === active ? "step" : undefined}
+                  aria-label={`Step ${i + 1} of ${n}: ${beat.stage}`}
+                  className="group flex items-center gap-4 rounded-md py-1 text-left"
+                >
                   <span
-                    className={`h-px transition-all duration-500 ${i === active ? "w-12 bg-emerald-400" : "w-6 bg-white/25"}`}
+                    className={`h-px transition-all duration-500 ${i === active ? "w-12 bg-emerald-400" : "w-6 bg-white/25 group-hover:w-9"}`}
                   />
                   <span
                     className={`font-heading text-2xl font-bold tracking-tight transition-colors duration-500 sm:text-4xl ${
-                      i === active ? "text-white" : "text-white/60"
+                      i === active ? "text-white" : "text-white/60 group-hover:text-white/85"
                     }`}
                   >
-                    {b.stage}
+                    {beat.stage}
                   </span>
-                </li>
-              ))}
-            </ol>
-            </div>
-          </div>
-
-          <div className="relative min-h-[26rem]" aria-live="polite">
-            {beats.map((b, i) => (
-              <motion.div
-                key={b.stage}
-                initial={false}
-                animate={{ opacity: i === active ? 1 : 0, y: i === active ? 0 : i < active ? -16 : 16 }}
-                transition={{ duration: 0.45, ease: "easeOut" }}
-                className="absolute inset-0 flex flex-col justify-center gap-6"
-                aria-hidden={i !== active}
-              >
-                <div className="flex items-start gap-3 text-slate-400">
-                  <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-white/10">
-                    <X className="h-3 w-3" aria-hidden="true" />
-                  </span>
-                  <p className="text-base line-through decoration-white/30 sm:text-lg">{b.problem}</p>
-                </div>
-                <div className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur-sm">
-                  <span className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-emerald-500/20">
-                    <Check className="h-4 w-4 text-emerald-400" aria-hidden="true" />
-                  </span>
-                  <p className="font-heading text-xl font-bold leading-snug tracking-tight text-white sm:text-3xl">
-                    {b.answer}
-                  </p>
-                </div>
-                {i === active && (() => { const V = visuals[i]; return <div className="px-1"><V /></div>; })()}
-              </motion.div>
+                </button>
+              </li>
             ))}
+          </ol>
+
+          <div className="mt-8 flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => go(active - 1)}
+              aria-label="Previous step"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-white transition hover:border-white/40"
+            >
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={() => go(active + 1)}
+              aria-label="Next step"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-white transition hover:border-white/40"
+            >
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <div className="ml-2 flex items-center gap-2" aria-hidden="true">
+              {beats.map((beat, i) => (
+                <span
+                  key={beat.stage}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${i === active ? "w-6 bg-emerald-400" : "w-1.5 bg-white/25"}`}
+                />
+              ))}
+            </div>
+            <button
+              type="button"
+              onClick={() => setPlaying((p) => !p)}
+              aria-label={playing ? "Pause automatic advance" : "Resume automatic advance"}
+              className="ml-auto flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-white transition hover:border-white/40"
+            >
+              {playing ? <Pause className="h-4 w-4" aria-hidden="true" /> : <Play className="h-4 w-4" aria-hidden="true" />}
+            </button>
           </div>
+        </div>
+
+        <div
+          className="relative min-h-[26rem] touch-pan-y select-none"
+          aria-live={playing ? "off" : "polite"}
+          onPointerDown={(e) => {
+            touchX.current = e.clientX;
+          }}
+          onPointerUp={(e) => {
+            if (touchX.current === null) return;
+            const dx = e.clientX - touchX.current;
+            touchX.current = null;
+            if (Math.abs(dx) > 50) go(active + (dx < 0 ? 1 : -1));
+          }}
+          onPointerCancel={() => {
+            touchX.current = null;
+          }}
+        >
+          <motion.div
+            key={b.stage}
+            initial={{ opacity: 0, x: 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.45, ease: "easeOut" }}
+            className="absolute inset-0 flex flex-col justify-center gap-6"
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${active + 1} of ${n}`}
+          >
+            <div className="flex items-start gap-3 text-slate-400">
+              <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-white/10">
+                <X className="h-3 w-3" aria-hidden="true" />
+              </span>
+              <p className="text-base line-through decoration-white/30 sm:text-lg">{b.problem}</p>
+            </div>
+            <div className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/[0.04] p-6 backdrop-blur-sm">
+              <span className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-emerald-500/20">
+                <Check className="h-4 w-4 text-emerald-400" aria-hidden="true" />
+              </span>
+              <p className="font-heading text-xl font-bold leading-snug tracking-tight text-white sm:text-3xl">{b.answer}</p>
+            </div>
+            <div className="px-1">
+              <V />
+            </div>
+          </motion.div>
         </div>
       </div>
     </section>
