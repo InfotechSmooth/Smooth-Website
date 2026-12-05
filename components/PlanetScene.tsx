@@ -39,23 +39,23 @@ const TEXTURES = {
 };
 
 const CONFIG = {
-  rimColor: "#c1faff", rimPower: 2.4, nightLights: 10, terrainDepth: 0.33, terrainShade: 1.3,
-  oceanGlint: 0.45, oceanDeep: 0.12, oceanFlow: 3, oceanFlowSpeed: 0.8, oceanFlowScale: 2.1,
-  glowColor: "#3a6cff", glowIntensity: 3.35, planetRadius: 1.95, spin: 0.03, initRotation: 2.07,
+  rimColor: "#c4fff0", rimPower: 2.4, nightLights: 16, terrainDepth: 0.16, terrainShade: 0.9,
+  oceanGlint: 0.55, oceanDeep: 0, oceanFlow: 3, oceanFlowSpeed: 0.8, oceanFlowScale: 2.1,
+  glowColor: "#5aa8ff", glowIntensity: 3.2, planetRadius: 1.95, spin: 0.03, initRotation: 0.32,
   tilt: 0.37, autoRotate: 0,
-  cloud1Height: 1.005, cloud1Opacity: 0.6, cloud1Spin: 0.06,
+  cloud1Height: 1.005, cloud1Opacity: 0.7, cloud1Spin: 0.06,
   cloud2Height: 1.03, cloud2Opacity: 0.5, cloud2Spin: 0.14,
   cloud3Height: 1.075, cloud3Opacity: 0.5, cloud3Spin: 0.1,
   bgColor: "#040a1e", flameColor: "#3a6cff", flameColor2: "#c1faff", flameAmt: 0.15,
-  atmoColor: "#9fc4ff", atmoCount: 320, atmoSize: 22, atmoSpeed: 0.8,
+  atmoColor: "#b8ffd8", atmoCount: 320, atmoSize: 22, atmoSpeed: 0.8,
   starColor: "#cfe0ff", starCount: 1400, starSize: 1.6, starFlicker: 1,
-  markerColor: "#ffd27a", markerCount: 60, markerSize: 16, markerSpeed: 0.5,
+  markerColor: "#9dffcf", markerCount: 60, markerSize: 16, markerSpeed: 0.5,
 };
 
 type Stop = { p: number; v: number };
 const STOPS_X: Stop[] = [{ p: 0, v: 0 }, { p: 0.32, v: -3.1 }, { p: 0.64, v: 3.2 }, { p: 1, v: 0 }];
-const STOPS_Y: Stop[] = [{ p: 0, v: -4.5 }, { p: 0.32, v: 0.55 }, { p: 0.64, v: 0.45 }, { p: 1, v: 0.15 }];
-const STOPS_S: Stop[] = [{ p: 0, v: 2.15 }, { p: 0.32, v: 1.0 }, { p: 0.64, v: 0.92 }, { p: 1, v: 1.12 }];
+const STOPS_Y: Stop[] = [{ p: 0, v: -1.05 }, { p: 0.32, v: 0.55 }, { p: 0.64, v: 0.45 }, { p: 1, v: 0.15 }];
+const STOPS_S: Stop[] = [{ p: 0, v: 1.02 }, { p: 0.32, v: 1.0 }, { p: 0.64, v: 0.92 }, { p: 1, v: 1.12 }];
 
 /**
  * Camera "poses" for the Earth. Home is the full scroll story; inner pages keep the same planet but park it
@@ -67,6 +67,7 @@ const pose3 = (x: [number, number], y: [number, number], sc: [number, number]) =
   y: [{ p: 0, v: y[0] }, { p: 1, v: y[1] }] as Stop[],
   s: [{ p: 0, v: sc[0] }, { p: 1, v: sc[1] }] as Stop[],
 });
+const POSE_DIM: Record<string, number> = { home: 1, horizon: 0.6, left: 0.68, right: 0.66 };
 export type EarthPose = "home" | "horizon" | "left" | "right";
 const POSES: Record<EarthPose, { x: Stop[]; y: Stop[]; s: Stop[] }> = {
   home: { x: STOPS_X, y: STOPS_Y, s: STOPS_S },
@@ -117,6 +118,24 @@ float snoise(vec3 v){
 
 const PLANET_FRAG = /* glsl */ `
 #include <dithering_fragment>
+{
+  // Lush, healthy colour grade: green living land, clear turquoise sea, soft mint ice.
+  vec3 dc = gl_FragColor.rgb;
+  float lum0 = dot(dc, vec3(0.299, 0.587, 0.114));
+  float sat0 = max(dc.r, max(dc.g, dc.b)) - min(dc.r, min(dc.g, dc.b));
+  float water0 = smoothstep(-0.005, 0.03, dc.b - max(dc.r, dc.g));
+  float ice0 = smoothstep(0.62, 0.86, lum0) * (1.0 - smoothstep(0.05, 0.2, sat0));
+  float land0 = (1.0 - water0) * (1.0 - ice0);
+  float canopy = 0.5 + 0.5 * snoise(vec3(vCustomUv * vec2(40.0, 20.0), 3.0));
+  vec3 lush = mix(vec3(0.05, 0.36, 0.12), vec3(0.40, 0.78, 0.20), clamp(lum0 * 1.5 + canopy * 0.4 - 0.1, 0.0, 1.0));
+  float dry = smoothstep(0.02, 0.2, dc.r - dc.b);
+  lush = mix(lush, vec3(0.66, 0.74, 0.24), dry * 0.3);
+  dc = mix(dc, lush * (0.8 + lum0 * 0.7), land0 * 0.3);
+  float sea = clamp(lum0 * 3.2 + 0.25 * snoise(vec3(vCustomUv * vec2(24.0, 12.0), 9.0)), 0.0, 1.0);
+  dc = mix(dc, mix(vec3(0.02, 0.30, 0.72), vec3(0.08, 0.72, 0.86), sea), water0 * 0.3);
+  dc = mix(dc, vec3(0.93, 0.98, 1.0) * (1.0 + lum0 * 0.2), ice0 * 0.4);
+  gl_FragColor.rgb = dc;
+}
 vec3 normalizedNormal = normalize(vNormal);
 vec3 viewDir = normalize(vViewPosition);
 float rim = 1.0 - max(dot(viewDir, normalizedNormal), 0.0);
@@ -151,13 +170,14 @@ float relief = dot(shadeNormal, viewSunDir) - ndl;
 gl_FragColor.rgb *= clamp(1.0 + relief * terrainShade * dayAmt, 0.55, 1.6);
 float nightFactor  = smoothstep(0.18, -0.30, ndl);
 float lightsFactor = smoothstep(0.30, -0.35, ndl);
-gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * 0.08, nightFactor);
+gl_FragColor.rgb = mix(gl_FragColor.rgb, gl_FragColor.rgb * vec3(0.09, 0.13, 0.24), nightFactor);
 gl_FragColor.rgb += cityLights * lightsFactor;
 vec3 halfDir = normalize(viewSunDir + viewDir);
 float ripple = snoise(vec3(vCustomUv * 240.0, time * 4.0));
 float ndh = max(dot(normalizedNormal, halfDir) + ripple * 0.02, 0.0);
 float glint = pow(ndh, 140.0);
 gl_FragColor.rgb += glint * waterMask * dayAmt * oceanGlint * vec3(1.0, 0.97, 0.88);
+gl_FragColor.rgb *= uDim;
 `;
 
 const CLOUD_FRAG = /* glsl */ `
@@ -170,6 +190,7 @@ float cloudMod = mix(cloudNoise, 1.0, cloudEdge);
 float cloudNdl = dot(normalize(vNormal), normalize(vec3(-0.9, 0.18, 0.4)));
 float cloudDay = 1.0 - smoothstep(0.30, -0.30, cloudNdl) * 0.9;
 gl_FragColor.a *= cloudMod * uOpacity * cloudDay;
+gl_FragColor.rgb *= uDim;
 `;
 
 export default function PlanetScene({ pose = "home" }: { pose?: EarthPose }) {
@@ -211,7 +232,6 @@ export default function PlanetScene({ pose = "home" }: { pose?: EarthPose }) {
         sphereSeg: mobile ? 64 : 128,
         cloudSeg: mobile ? 40 : 64,
       };
-      const tex = (pair: { hi: string; lo: string }) => (mobile ? pair.lo : pair.hi);
 
       // The brief uses raw sRGB bytes as shader colours, not three's linearised Color.
       const hexToVec3 = (hex: string) =>
@@ -424,16 +444,18 @@ export default function PlanetScene({ pose = "home" }: { pose?: EarthPose }) {
       const planetTime = { value: 0 };
       const cloudTime = { value: 0 };
       const markerTime = { value: 0 };
+      const dimU = { value: 1 };
       let planetReady = false;
       let entryT = 0;
-      const ENTRY_DUR = 1.9;
+      const ENTRY_DUR = 1.5;
       const ENTRY_START_Y = -6.5;
       let planetMesh: InstanceType<typeof THREE.Mesh> | null = null;
+      let nightUniform: { value: InstanceType<typeof THREE.Texture> } | null = null;
       // Rotation that puts India (about 78°E) facing the camera while the first story section is on screen.
-      const SPHERE_INIT_ROTATION = 1.74;
+      const SPHERE_INIT_ROTATION = 3.6;
       let initRot = CONFIG.initRotation;
       canvas.style.opacity = "0";
-      canvas.style.transition = "opacity 1.2s ease";
+      canvas.style.transition = "opacity 0.5s ease";
 
       /* ---------- loading helpers (local first, then remote) ---------- */
       const gltfLoader = gltfLibs ? new gltfLibs[0].GLTFLoader() : null;
@@ -554,7 +576,9 @@ export default function PlanetScene({ pose = "home" }: { pose?: EarthPose }) {
           oceanFlow: { value: CONFIG.oceanFlow },
           oceanFlowSpeed: { value: CONFIG.oceanFlowSpeed },
           oceanFlowScale: { value: CONFIG.oceanFlowScale },
+          uDim: dimU,
         };
+        nightUniform = uniforms.nightBlendTexture;
         mat.onBeforeCompile = (shader) => {
           Object.assign(shader.uniforms, uniforms);
           shader.vertexShader =
@@ -565,7 +589,7 @@ export default function PlanetScene({ pose = "home" }: { pose?: EarthPose }) {
 uniform float time; uniform float noiseScale; uniform float speedX; uniform float speedY; uniform float speedZ;
 uniform vec3 rimColor; uniform float rimPower; uniform sampler2D nightBlendTexture; uniform float nightLights;
 uniform float terrainDepth; uniform float terrainShade; uniform float oceanGlint; uniform float oceanDeep;
-uniform float oceanFlow; uniform float oceanFlowSpeed; uniform float oceanFlowScale;
+uniform float oceanFlow; uniform float oceanFlowSpeed; uniform float oceanFlowScale; uniform float uDim;
 ${SNOISE}
 ` + shader.fragmentShader.replace("#include <dithering_fragment>", PLANET_FRAG);
         };
@@ -589,7 +613,7 @@ ${SNOISE}
           const mat = new THREE.MeshStandardMaterial({ map: tex, transparent: true, depthWrite: false });
           const u = {
             uTime: cloudTime, noiseScale: { value: 20 }, uSpeedX: { value: 1 }, uSpeedY: { value: 2 },
-            uSpeedZ: { value: 2 }, uOpacity: { value: l.o }, uPhase: { value: l.phase },
+            uSpeedZ: { value: 2 }, uOpacity: { value: l.o }, uPhase: { value: l.phase }, uDim: dimU,
           };
           mat.onBeforeCompile = (shader) => {
             Object.assign(shader.uniforms, u);
@@ -599,7 +623,7 @@ ${SNOISE}
             shader.fragmentShader =
               `varying vec2 vCloudUv;
 uniform float uTime; uniform float noiseScale; uniform float uSpeedX; uniform float uSpeedY; uniform float uSpeedZ;
-uniform float uOpacity; uniform float uPhase;
+uniform float uOpacity; uniform float uPhase; uniform float uDim;
 ${SNOISE}
 ` + shader.fragmentShader.replace("#include <dithering_fragment>", CLOUD_FRAG);
           };
@@ -754,9 +778,9 @@ ${SNOISE}
         if (!done) {
           try {
             const [dayTex, nightTex, cloudTex] = await Promise.all([
-              loadTexture([tex(TEXTURES.day)]),
-              loadTexture([tex(TEXTURES.night)]),
-              loadTexture([tex(TEXTURES.clouds)]),
+              loadTexture([TEXTURES.day.lo]),
+              loadTexture([TEXTURES.night.lo]),
+              loadTexture([TEXTURES.clouds.lo]),
             ]);
             if (disposed) return;
             dayTex.colorSpace = THREE.SRGBColorSpace;
@@ -785,6 +809,46 @@ ${SNOISE}
         }
         planetReady = true;
         canvas.style.opacity = "1";
+
+        // The planet is already on screen with the small textures; quietly swap in the sharper ones.
+        const pmesh = planetMesh as InstanceType<typeof THREE.Mesh> | null;
+        const nu = nightUniform as { value: InstanceType<typeof THREE.Texture> } | null;
+        if (!mobile && pmesh && !USE_ORIGINAL_GLB) {
+          void (async () => {
+            try {
+              const [d, n, c] = await Promise.all([
+                loadTexture([TEXTURES.day.hi]),
+                loadTexture([TEXTURES.night.hi]),
+                loadTexture([TEXTURES.clouds.hi]),
+              ]);
+              if (disposed) {
+                d.dispose();
+                n.dispose();
+                c.dispose();
+                return;
+              }
+              d.colorSpace = THREE.SRGBColorSpace;
+              n.colorSpace = THREE.SRGBColorSpace;
+              d.anisotropy = 4;
+              const pm = pmesh.material as InstanceType<typeof THREE.MeshStandardMaterial>;
+              pm.map?.dispose();
+              pm.map = d;
+              if (nu) {
+                nu.value.dispose();
+                nu.value = n;
+              }
+              c.wrapS = c.wrapT = THREE.RepeatWrapping;
+              c.repeat.set(5, 5);
+              cloudMeshes.forEach((cm) => {
+                const m = cm.mesh.material as InstanceType<typeof THREE.MeshStandardMaterial>;
+                m.map?.dispose();
+                m.map = c;
+              });
+            } catch {
+              /* the small textures are fine */
+            }
+          })();
+        }
       })();
 
       /* ---------- scroll + resize ---------- */
@@ -863,7 +927,7 @@ ${SNOISE}
         const k = Math.min(1, dt * 3.2);
         const PP = POSES[poseRef.current] ?? POSES.home;
         curX += (sample(PP.x, curP) * sideScale - curX) * k;
-        curY += (sample(PP.y, curP) + (mobile ? 0.9 : 0) - curY) * k;
+        curY += (sample(PP.y, curP) + (mobile ? 0.25 : 0) - curY) * k;
         curS += (sample(PP.s, curP) - curS) * k;
 
         let entryY = 0;
@@ -874,8 +938,9 @@ ${SNOISE}
         } else {
           entryY = ENTRY_START_Y;
         }
+        dimU.value += ((POSE_DIM[poseRef.current] ?? 1) - dimU.value) * k;
         worldGroup.position.set(curX + px * 0.18, curY + entryY - py * 0.1, 0);
-        worldGroup.scale.setScalar(curS);
+        worldGroup.scale.setScalar(curS * (1 + Math.sin(now / 1000 * 0.9) * 0.012));
 
         spinPhase += dt * CONFIG.spin;
         planetGroup.rotation.y = initRot + spinPhase + curP * Math.PI * 1.6;
@@ -883,6 +948,7 @@ ${SNOISE}
           c.mesh.rotation.y += dt * c.spin;
         });
         glowMesh.quaternion.copy(camera.quaternion);
+        glowMat.uniforms.uIntensity.value = CONFIG.glowIntensity * (1 + Math.sin(now / 1000 * 0.9) * 0.08);
 
         composer.render();
 

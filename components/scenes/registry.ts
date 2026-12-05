@@ -35,19 +35,19 @@ const PRODUCT: Record<string, SceneInfo> = {
   smartfa: { id: "accounting", tint: "74,144,255", veil: [0.2, 0.24, 0.36], focus: 0.18 },
   smartpls: { id: "photolab", tint: "255,180,110", veil: [0.2, 0.24, 0.36], focus: 0.18 },
 };
-const earth = (pose: "horizon" | "left" | "right", tint: string, veil: [number, number, number] = [0.3, 0.3, 0.45], focus = 0.3): SceneInfo => ({ id: "earth", tint, veil, focus, pose });
+const earth = (pose: "horizon" | "left" | "right", tint: string, veil: [number, number, number] = [0.28, 0.42, 0.52], focus = 0.3): SceneInfo => ({ id: "earth", tint, veil, focus, pose });
 
 export function sceneFor(pathname: string): SceneInfo {
-  if (pathname === "/") return { id: "earth", tint: "58,108,255", veil: [0.62, 0.45, 0.48], focus: 0, pose: "home" };
+  if (pathname === "/") return { id: "earth", tint: "58,108,255", veil: [0.4, 0.26, 0.4], focus: 0, pose: "home" };
   const m = pathname.match(/^\/products\/([^/]+)/);
   if (m && PRODUCT[m[1]]) return PRODUCT[m[1]];
-  if (pathname.startsWith("/products")) return earth("horizon", "58,140,255", [0.25, 0.3, 0.45], 0.4);
-  if (pathname.startsWith("/services")) return earth("right", "58,140,255");
+  if (pathname.startsWith("/products")) return earth("horizon", "58,140,255", [0.24, 0.4, 0.52], 0.4);
+  if (pathname.startsWith("/services")) return earth("horizon", "58,140,255", [0.28, 0.42, 0.52], 0.4);
   if (pathname.startsWith("/about")) return earth("left", "52,211,153");
   if (pathname.startsWith("/resources")) return earth("right", "58,140,255", [0.4, 0.4, 0.5], 0.4);
   if (pathname.startsWith("/careers")) return earth("left", "52,211,153");
   if (pathname.startsWith("/contact")) return earth("horizon", "58,140,255", [0.4, 0.4, 0.5], 0.45);
-  if (pathname.startsWith("/integrations")) return earth("right", "58,140,255");
-  if (pathname.startsWith("/security")) return earth("horizon", "52,211,153", [0.3, 0.3, 0.45], 0.45);
+  if (pathname.startsWith("/integrations")) return earth("horizon", "58,140,255", [0.28, 0.42, 0.52], 0.4);
+  if (pathname.startsWith("/security")) return earth("horizon", "52,211,153", [0.3, 0.46, 0.56], 0.5);
   return earth("right", "58,108,255", [0.5, 0.5, 0.55], 0.35);
 }
