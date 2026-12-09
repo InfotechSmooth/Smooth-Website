@@ -32,11 +32,11 @@ const securityHeaders = [
 // header key below to "Content-Security-Policy" to enforce it.
 const contentSecurityPolicy = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline'",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data:",
+  "img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com",
   "font-src 'self' data:",
-  "connect-src 'self'",
+  "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com",
   // The /contact page embeds a Google Maps iframe — without this, enforcing
   // the policy later would silently blank the map (confirmed via an actual
   // Report-Only violation on that page during this audit).
