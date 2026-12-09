@@ -39,7 +39,7 @@ const sections = [
   },
   {
     title: "8. Cookies",
-    body: `This website may use cookies or similar technologies to remember preferences and understand site usage. You can control cookies through your browser settings.`,
+    body: `With your permission, this website uses Google Analytics 4, provided by Google LLC, to measure visits, pages viewed, approximate location, device information, traffic sources and interactions such as contact link clicks and successful demo requests. Google may process cookie identifiers and technical information to provide these reports. We do not intentionally send contact form contents or customer contact details to Analytics. Analytics is optional; reject it or change your choice using Cookie settings in the footer. Your choice is stored locally in your browser. You can also manage cookies in your browser settings. For more information see https://policies.google.com/privacy and https://policies.google.com/technologies/partner-sites.`,
   },
   {
     title: "9. Children's Privacy",
@@ -61,7 +61,7 @@ export default function PrivacyPage() {
       <PageHero
         eyebrow="Legal"
         title="Privacy Policy"
-        subtitle="Last updated: September 2026"
+        subtitle="Last updated: December 2026"
       />
 
       <section className="mx-auto max-w-3xl px-6 py-16 lg:px-8">
