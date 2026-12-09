@@ -6,6 +6,7 @@ import "@fontsource/inter/700.css";
 import "@fontsource/plus-jakarta-sans/700.css";
 import "@fontsource/plus-jakarta-sans/800.css";
 import "./globals.css";
+import AnalyticsConsent from "@/components/AnalyticsConsent";
 import MotionProvider from "@/components/MotionProvider";
 
 const siteUrl = "https://www.smoothinfotech.com";
@@ -111,6 +112,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(softwareJsonLd) }}
         />
         <MotionProvider>{children}</MotionProvider>
+        <AnalyticsConsent />
       </body>
     </html>
   );
