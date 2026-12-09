@@ -1,3 +1,4 @@
+import CookieSettings from "@/components/CookieSettings";
 import Link from "next/link";
 import Image from "next/image";
 import { MapPin, Mail, Phone } from "lucide-react";
@@ -111,7 +112,8 @@ export default function Footer() {
 
         <div className="mt-12 flex flex-col gap-4 border-t border-white/[0.06] pt-6 text-sm sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} Smooth Infotech Pvt. Ltd. All rights reserved.</p>
-          <div className="flex gap-6">
+          <div className="flex flex-wrap gap-6">
+            <CookieSettings />
             {legalLinks.map((link) => (
               <Link key={link.href} href={link.href} className="hover:text-white">
                 {link.label}

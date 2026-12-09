@@ -3,6 +3,7 @@
 import { useState, FormEvent } from "react";
 import { motion } from "framer-motion";
 import { CheckCircle2, ShieldCheck } from "lucide-react";
+import { trackEvent } from "@/lib/analytics";
 import { products } from "@/lib/data";
 
 const employeeRanges = ["1–25", "26–100", "101–500", "500+"];
@@ -29,6 +30,8 @@ export default function ContactForm() {
         const body = await res.json();
         throw new Error(body.error || "Something went wrong");
       }
+      const result = await res.json();
+      if (result.emailSent === true) trackEvent("generate_lead");
       setStatus("success");
       form.reset();
     } catch (err) {
