@@ -1,0 +1,582 @@
+@import "tailwindcss";
+@plugin "@tailwindcss/typography";
+
+/* ==========================================================================
+   Design tokens
+   ==========================================================================
+   Visual direction note: this system borrows its *discipline* from premium
+   dev-tool marketing sites (Linear, Better Stack) — a tight type scale with
+   negative tracking on display sizes, a 4px spacing rhythm, hairline borders
+   instead of heavy drop shadows, and one accent color used sparingly — while
+   keeping Smooth Infotech's own director-approved palette (navy / blue /
+   emerald / slate, light canvas). Nothing here flips the site to a dark
+   theme; it tightens what was already approved.
+   ========================================================================== */
+
+:root {
+  --background: #ffffff;
+  --foreground: #0f172a;
+
+  /* Director-approved palette:
+     - navy (#0B1220): the one dark brand color, used for header/nav, hero
+       backgrounds, footer and other major "high-trust" dark sections.
+     - blue: Tailwind's built-in blue scale — blue-600 (#2563EB) is the
+       single chromatic accent (buttons, links, interactive highlights,
+       focus states) and nothing else. Used scarcely, never as a section
+       fill or card background.
+     - emerald: Tailwind's built-in emerald-500 (#10B981) for success /
+       compliance / positive-outcome accents only — used sparingly.
+     - slate: Tailwind's built-in slate scale for all neutral text,
+       backgrounds and borders (slate-900 headings/body, slate-500
+       secondary text, slate-200 borders, slate-50 page background).
+     Target visual ratio: ~60% neutral/white, ~25% navy, ~10% blue,
+     ~5% emerald + other accents. */
+  --color-navy: #0b1220;
+  --color-navy-ink: #060a12;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: "Inter", Arial, Helvetica, sans-serif;
+  --font-heading: "Plus Jakarta Sans", "Inter", Arial, Helvetica, sans-serif;
+
+  --color-navy: var(--color-navy);
+  --color-navy-ink: var(--color-navy-ink);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: "Inter", Arial, Helvetica, sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: "Plus Jakarta Sans", "Inter", Arial, Helvetica, sans-serif;
+}
+
+@keyframes marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee-scroll 40s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
+  }
+  /* No movement on hover/press for visitors who ask for reduced motion
+     (colour and border changes still apply). */
+  .card-hover:hover,
+  .btn-primary:active,
+  .btn-secondary:active,
+  .btn-secondary-invert:active {
+    transform: none;
+  }
+}
+
+/* ==========================================================================
+   Shared component classes
+   ==========================================================================
+   One vocabulary for every page: a single button system, a single card
+   system, a single eyebrow/label treatment, consistent section rhythm.
+   Swap a token here and it is consistent everywhere, rather than hunting
+   through 14 pages of repeated utility strings.
+   ========================================================================== */
+
+@layer components {
+  /* --- Layout rhythm --------------------------------------------------- */
+  .container-page {
+    @apply mx-auto max-w-7xl px-6 lg:px-8;
+  }
+
+  .section-y {
+    @apply py-24 lg:py-32;
+  }
+
+  .section-y-lg {
+    @apply py-24 lg:py-32;
+  }
+
+  /* --- Eyebrow / section label ------------------------------------------ */
+  /* Plain label with a short accent rule, not a pill/bubble — avoids the
+     "badge on every section" look. */
+  .eyebrow {
+    @apply inline-flex items-center text-sm font-semibold text-blue-700;
+  }
+
+
+  .eyebrow-invert {
+    @apply text-blue-400;
+  }
+
+
+  .eyebrow-neutral {
+    /* slate-400 on a white/light background fails WCAG AA contrast
+       (2.63:1, needs 4.5:1 at this 12px size) — slate-600 passes
+       comfortably (~7.5:1) while staying visually muted. */
+    @apply text-slate-600;
+  }
+
+
+  /* --- Headline scale ---------------------------------------------------- */
+  .text-display-xl {
+    @apply font-heading font-extrabold tracking-tight text-slate-900;
+    font-size: 2.75rem;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+  @media (min-width: 1024px) {
+    .text-display-xl {
+      font-size: 3.75rem;
+    }
+  }
+
+  .text-display-lg {
+    @apply font-heading font-extrabold tracking-tight text-slate-900;
+    font-size: 2rem;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+  }
+  @media (min-width: 1024px) {
+    .text-display-lg {
+      font-size: 2.5rem;
+    }
+  }
+
+  .text-display-md {
+    @apply font-heading font-bold tracking-tight text-slate-900;
+    font-size: 1.5rem;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  @media (min-width: 1024px) {
+    .text-display-md {
+      font-size: 1.875rem;
+    }
+  }
+
+  /* --- Buttons ------------------------------------------------------------
+     8px radius across the board (not pill) — reads as precise/technical
+     rather than soft/consumer. No scale-bounce on hover; color/border shift
+     only. */
+  .btn-primary,
+  .btn-secondary,
+  .btn-secondary-invert,
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-[color,background-color,border-color,transform] duration-150 active:translate-y-px;
+  }
+
+  .btn-primary {
+    @apply bg-blue-600 text-white hover:bg-blue-700 active:bg-blue-800;
+  }
+
+  .btn-secondary {
+    @apply border border-slate-300 bg-white text-slate-900 hover:border-slate-400 hover:bg-slate-50;
+  }
+
+  .btn-secondary-invert {
+    @apply border border-white/15 bg-transparent text-white hover:border-white/30 hover:bg-white/5;
+  }
+
+  .btn-ghost {
+    @apply px-0 py-0 text-blue-600 hover:text-blue-700;
+  }
+
+  /* --- Cards --------------------------------------------------------------
+     Hairline border, 12px radius, restrained hover (border color + small
+     lift), no shadow-lg bounce. */
+  .card {
+    @apply rounded-2xl border border-slate-200/80 bg-white p-7 transition-all duration-150;
+  }
+
+  .card-hover {
+    @apply hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_8px_24px_-12px_rgba(15,23,42,0.18)];
+  }
+
+  .card-dark {
+    @apply rounded-xl border border-white/10 bg-white/[0.03] p-6 transition-all duration-150;
+  }
+
+  .card-dark-hover {
+    @apply hover:border-white/20 hover:bg-white/[0.05];
+  }
+
+  /* Icon tile — square-ish, outlined rather than a filled bubble. */
+  .icon-tile {
+    @apply flex shrink-0 items-center justify-start text-blue-600 [&>svg]:stroke-[1.5];
+  }
+
+  .icon-tile-invert {
+    @apply flex shrink-0 items-center justify-start text-blue-300 [&>svg]:stroke-[1.5];
+  }
+
+  /* --- Status / tag pills (pill radius reserved for these only) --------- */
+  .tag {
+    @apply inline-flex items-center rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600;
+  }
+
+  /* --- Surfaces ----------------------------------------------------------- */
+  .surface-navy {
+    background-color: var(--color-navy);
+  }
+
+  .surface-navy-ink {
+    background-color: var(--color-navy-ink);
+  }
+
+  /* --- Blog / rich-text content (Tailwind Typography) ---------------------
+     Re-tunes the default `prose` theme so long-form article bodies (Sanity
+     PortableText output) match the rest of the site's type system instead of
+     the plugin's own defaults: headings use font-heading + tight tracking,
+     links/bold use the single blue accent, and body copy matches the
+     slate-700 / leading-relaxed already used elsewhere on the article page. */
+  .prose-site {
+    --tw-prose-body: var(--color-foreground);
+    --tw-prose-headings: #0f172a;
+    --tw-prose-links: #2563eb;
+    --tw-prose-bold: #0f172a;
+    --tw-prose-bullets: #cbd5e1;
+    --tw-prose-quotes: #0f172a;
+    --tw-prose-quote-borders: #2563eb;
+    --tw-prose-counters: #64748b;
+    --tw-prose-hr: #e2e8f0;
+    --tw-prose-code: #0f172a;
+  }
+
+  .prose-site :is(h1, h2, h3, h4) {
+    @apply font-heading font-bold tracking-tight text-slate-900;
+  }
+
+  .prose-site a {
+    @apply font-medium text-blue-600 underline decoration-blue-200 underline-offset-2 hover:text-blue-700;
+  }
+
+  .prose-site blockquote {
+    @apply border-l-2 font-normal not-italic text-slate-700;
+  }
+}
+
+
+@keyframes story-fill { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes story-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ==========================================================================
+   Deep-space theme
+   ==========================================================================
+   The whole site sits over the fixed WebGL planet (SpaceBackdrop). Instead of
+   rewriting every component, this block re-maps the existing slate/white
+   utilities inside `.theme-space` to a dark, glassy version of the same
+   navy / blue / emerald palette. Remove the `theme-space` class in
+   app/(site)/layout.tsx to return to the light site.
+   ========================================================================== */
+
+:root {
+  --background: #080e19;
+  --foreground: #f5f1e9;
+  --space-glass: rgba(20, 34, 56, 0.78);
+  --space-glass-2: rgba(25, 39, 60, 0.88);
+  --space-line: rgba(197, 165, 114, 0.16);
+}
+
+.theme-space {
+  /* Slate scale flipped so existing text-slate-900 etc. read as light-on-dark. */
+  --color-slate-50: rgba(255, 255, 255, 0.04);
+  --color-slate-100: rgba(255, 255, 255, 0.07);
+  --color-slate-200: rgba(197, 165, 114, 0.18);
+  --color-slate-300: #b8c3dc;
+  --color-slate-400: #c3cde3;
+  --color-slate-500: #c7d1e6;
+  --color-slate-600: #c3cce2;
+  --color-slate-700: #dde4f3;
+  --color-slate-800: #e4e9f6;
+  --color-slate-900: #f5f1e9;
+  --color-navy: #080e19;
+}
+
+html {
+  background: #080e19;
+}
+
+/* Sections: let the planet show through, with a soft glass tint */
+.theme-space .surface-navy,
+.theme-space .surface-navy-ink {
+  background-color: transparent;
+}
+.theme-space footer.surface-navy {
+  background-color: rgba(8, 14, 25, 0.94);
+  backdrop-filter: blur(10px);
+}
+/* The floating "Find your product" launcher is a navy button; the rule above made it see-through, so page
+   text showed through it. Give it the same navy as the footer (hover keeps its own colour). */
+.theme-space button.surface-navy:not(:hover) {
+  background-color: rgba(8, 14, 25, 0.94);
+  backdrop-filter: blur(10px);
+}
+.theme-space header.surface-navy {
+  background-color: rgba(8, 14, 25, 0.82);
+  backdrop-filter: blur(14px);
+}
+.theme-space .bg-slate-50 {
+  background-color: rgba(8, 14, 25, 0.18);
+}
+
+/* Cards and panels become glass */
+.theme-space .bg-white,
+.theme-space .card {
+  background-color: var(--space-glass);
+  backdrop-filter: blur(14px);
+  border-color: var(--space-line);
+}
+.theme-space .card-hover:hover {
+  background-color: var(--space-glass-2);
+  border-color: rgba(197, 165, 114, 0.32);
+  box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.7);
+}
+.theme-space .logo-white {
+  background-color: #ffffff;
+  backdrop-filter: none;
+}
+
+/* Buttons and tags */
+.theme-space .btn-secondary {
+  background-color: rgba(255, 255, 255, 0.04);
+  border-color: rgba(197, 165, 114, 0.3);
+  color: #f5f1e9;
+  backdrop-filter: blur(10px);
+}
+.theme-space .btn-secondary:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-color: rgba(197, 165, 114, 0.5);
+}
+.theme-space .btn-primary {
+  background-image: linear-gradient(180deg, #2563eb, #1d4ed8);
+  box-shadow: 0 10px 30px -10px rgba(58, 108, 255, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+.theme-space .tag {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-color: var(--space-line);
+  color: #cbd4e8;
+}
+
+/* Accent text that was tuned for a white page */
+.theme-space .text-blue-600,
+.theme-space .text-blue-700,
+.theme-space .eyebrow {
+  color: #e4cfa4;
+}
+.theme-space .text-emerald-600,
+.theme-space .text-emerald-700 {
+  color: #34d399;
+}
+
+/* Readability over the moving planet */
+.theme-space h1,
+.theme-space h2 {
+  text-shadow: 0 2px 40px rgba(0, 0, 0, 0.6);
+}
+
+/* Form fields */
+.theme-space input,
+.theme-space textarea,
+.theme-space select {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: #f5f1e9;
+  border-color: rgba(197, 165, 114, 0.28);
+  color-scheme: dark;
+}
+.theme-space ::placeholder {
+  color: #7f8bab;
+}
+
+/* Long-form article body */
+.theme-space .prose-site {
+  --tw-prose-body: #cbd4e8;
+  --tw-prose-headings: #f5f1e9;
+  --tw-prose-links: #7cb3ff;
+  --tw-prose-bold: #f5f1e9;
+  --tw-prose-bullets: #5f6c8d;
+  --tw-prose-quotes: #f5f1e9;
+  --tw-prose-quote-borders: #3b82f6;
+  --tw-prose-counters: #9aa6c4;
+  --tw-prose-hr: rgba(197, 165, 114, 0.2);
+  --tw-prose-code: #f5f1e9;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-space * {
+    scroll-behavior: auto !important;
+  }
+}
+
+.theme-space .bg-blue-50 {
+  background-color: rgba(59, 130, 246, 0.12);
+}
+.theme-space .border-blue-100,
+.theme-space .border-blue-200 {
+  border-color: rgba(96, 165, 250, 0.35);
+}
+.theme-space .btn-secondary {
+  background-color: rgba(8, 14, 25, 0.55);
+}
+
+/* Soft dark halo behind running text so it stays readable over bright planet areas */
+.theme-space p,
+.theme-space li,
+.theme-space h3 {
+  text-shadow: 0 1px 14px rgba(8, 14, 25, 0.85);
+}
+.theme-space .btn-primary,
+.theme-space .btn-secondary,
+.theme-space button,
+.theme-space input,
+.theme-space textarea {
+  text-shadow: none;
+}
+
+.theme-space .btn-ghost,
+.theme-space .btn-ghost:hover {
+  color: #e4cfa4;
+}
+.theme-space .btn-ghost:hover {
+  color: #f5e4c5;
+}
+
+/* Full-width bands must not hide the 3D scene: only cards and panels are glass. */
+.theme-space section.bg-white,
+.theme-space section.bg-slate-50,
+.theme-space div.bg-white.section-y {
+  background: rgba(8, 14, 25, 0.18);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Dark headings that were written for a light page */
+.theme-space .text-navy {
+  color: #f5f1e9;
+}
+
+/* Midnight Prestige — shared visual foundation */
+.theme-space .btn-primary { background: linear-gradient(135deg,#e4cfa4,#c5a572); color:#080e19; box-shadow:0 8px 24px -12px #c5a57288; }
+.theme-space .btn-primary:hover { background:#f0dcb5; color:#080e19; }
+.theme-space .btn-secondary { border-color:#a88c62; color:#f5f1e9; }
+.theme-space .eyebrow, .prestige-gold { color:#e4cfa4; }
+.theme-space .text-blue-500, .theme-space .text-blue-400 { color:#e4cfa4; }
+.theme-space :focus-visible { outline:2px solid #e4cfa4; outline-offset:4px; }
+.prestige-hero { background:linear-gradient(90deg,rgba(8,14,25,.96),rgba(8,14,25,.65) 40%,transparent 75%); }
+.prestige-product { border-radius:14px; box-shadow:0 24px 80px -24px #c5a57266; }
+@media(max-width:767px){.prestige-hero{background:linear-gradient(180deg,rgba(8,14,25,.9),rgba(8,14,25,.55));}}
+
+/* Midnight Prestige — navigation and comparison */
+.prestige-menu { background: #101b2d; border: 1px solid rgba(197,165,114,.35); box-shadow: 0 24px 64px -32px #000; }
+
+/* Milestone 5: architectural hero and shared motion language. */
+.prestige-v5 { background:linear-gradient(90deg,#080e19 0%,rgba(8,14,25,.94) 29%,rgba(8,14,25,.30) 51%,transparent 72%); }
+.prestige-layout { position:relative; display:grid; grid-template-columns: 54% 46%; align-items:center; width:min(100%,1600px); margin:auto; padding:clamp(48px,7vh,100px) clamp(24px,4.5vw,76px); min-height:calc(100svh - 80px); }
+.prestige-kicker { letter-spacing:.16em; text-transform:uppercase; font-size:clamp(11px,1.1vw,16px); }
+.prestige-headline { font-size:clamp(36px,4.05vw,72px); line-height:1.13; margin-top:24px; }
+.prestige-proof { display:flex; gap:0; margin-top:clamp(24px,5vh,54px); max-width:540px; }
+.prestige-proof > div { flex:1; display:grid; justify-items:center; text-align:center; gap:6px; padding:0 10px; border-right:1px solid #c5a57244; }
+.prestige-proof > div:last-child { border:0; }
+.prestige-proof svg { color:#e4cfa4; width:26px; height:26px; }
+.prestige-proof strong { font-size:clamp(21px,2vw,32px); color:#f5f1e9; }
+.prestige-proof span { font-size:12px; color:#cbd5e1; }
+.prestige-stage { position:relative; align-self:stretch; min-height:420px; display:flex; align-items:flex-end; justify-content:center; padding-bottom:10%; perspective:1200px; }
+.prestige-laptop { position:relative; z-index:2; width:82%; max-width:580px; margin:0; transform:rotateY(-13deg) rotateZ(-2deg); transform-style:preserve-3d; filter:drop-shadow(0 24px 18px #0009); }
+.prestige-screen { position:relative; border:2px solid #b6a487; border-radius:14px 14px 5px 5px; padding:12px 8px 8px; background:linear-gradient(135deg,#28364a,#05080e 50%,#192333); box-shadow:inset 0 0 0 2px #080e19; }
+.prestige-screen img { border-radius:3px; display:block; }
+.prestige-camera { position:absolute; top:4px; left:50%; width:4px; height:4px; border-radius:50%; background:#546579; }
+.prestige-keyboard { height:32px; width:112%; margin-left:-6%; transform-origin:top; transform:rotateX(52deg); border-radius:2px 2px 15px 15px; background:repeating-linear-gradient(90deg,transparent 0 12px,#111a29 13px 15px),linear-gradient(#536174,#121a27 65%,#a8a49b); border:1px solid #c5a572; }
+.prestige-lip { width:112%; margin:-12px 0 0 -6%; height:8px; background:linear-gradient(#d4c4a7,#253044); border-radius:0 0 40% 40%; }
+.prestige-pedestal { position:absolute; bottom:2%; width:112%; height:14%; border-radius:50%; background:linear-gradient(110deg,#101827 10%,#98713e 35%,#e4cfa4 44%,#303949 52%,#0a101c 80%); box-shadow:0 20px 0 #111a27,0 22px 0 #c5a572,0 35px 40px #0009; }
+.prestige-wave { position:absolute; inset:auto 0 0; height:17%; pointer-events:none; opacity:.45; background-image:radial-gradient(circle,#e4cfa4 1px,transparent 1.5px); background-size:10px 10px; mask-image:linear-gradient(transparent,#000 70%,transparent); transform:skewY(-3deg); animation:prestige-wave 12s linear infinite; }
+@keyframes prestige-wave { to { background-position:100px 30px; } }
+.theme-space .card-hover { position:relative; isolation:isolate; transition:transform .35s, border-color .35s,box-shadow .35s; }
+.theme-space .card-hover:hover { transform:translateY(-4px); border-color:#c5a57288; box-shadow:0 14px 40px -22px #c5a57299; }
+.theme-space .card-hover::before { content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; background:radial-gradient(280px circle at var(--spot-x,50%) var(--spot-y,50%),#e4cfa41c,transparent 75%); opacity:0; transition:opacity .3s; z-index:-1; }
+.theme-space .card-hover:hover::before { opacity:1; }
+.theme-space header.surface-navy,.prestige-menu { background:rgba(8,14,25,.94); backdrop-filter:blur(14px); }
+.theme-space .btn-primary { position:relative; overflow:hidden; }
+.theme-space .btn-primary::after { content:""; position:absolute; inset:0; pointer-events:none; background:radial-gradient(circle,#fff8 0%,transparent 65%); opacity:0; transform:scale(.1); }
+.theme-space .btn-primary:active::after { animation:prestige-ripple .45s ease-out; }
+@keyframes prestige-ripple { 0%{opacity:.7;transform:scale(.1)} 100%{opacity:0;transform:scale(2)} }
+.prestige-horizon { background:radial-gradient(ellipse at 50% 120%,#9e713d66,transparent 65%),#080e19!important; }
+@media(max-width:1023px){ .prestige-layout{grid-template-columns:1fr;min-height:auto;padding-top:64px;} .prestige-v5{background:linear-gradient(180deg,#080e19e8 0%,#080e1988 50%,transparent 80%);} .prestige-stage{min-height:340px; padding-bottom:36px;} .prestige-laptop{width:70%;max-width:440px;} .prestige-pedestal{width:85%;} }
+@media(max-width:480px){.prestige-stage{min-height:240px}.prestige-laptop{width:85%}.prestige-proof span{font-size:11px}.prestige-proof>div{padding:0 5px}.prestige-headline{font-size:clamp(30px,8vw,40px)}}
+@media(prefers-reduced-motion:reduce){.prestige-wave,.theme-space .btn-primary:active::after{animation:none}.theme-space .card-hover{transition:none}.theme-space .card-hover:hover{transform:none}}
+
+/* Milestone 6: clear sphere stage and readable inner pages. */
+.prestige-stage { min-height: clamp(320px, 55vh, 620px); padding:0; }
+@media(max-width:1023px){.prestige-stage{min-height:clamp(280px,48vw,420px)}}
+
+/* M9: progressive, session-only entrance. */
+.intro-dialog{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;background:transparent;color:#f5f1e9;padding:0;overflow:hidden;}
+.intro-dialog::backdrop{background:transparent;}
+.intro-stage{position:relative;width:100%;height:100%;display:grid;place-items:center;perspective:850px;cursor:pointer;}
+.intro-shards{position:absolute;inset:0;pointer-events:none;}
+.intro-shards i{position:absolute;display:block;background:linear-gradient(135deg,#192b40,#080e19 65%,#263044);border:1px solid #c5a57230;box-shadow:inset 0 0 25px #c5a57216;}
+.intro-copy{position:relative;text-align:center;padding:24px;transition:opacity .25s;}
+.intro-copy p{letter-spacing:.22em;color:#e4cfa4;font-size:12px;margin:32px 0 16px;}
+.intro-copy h2{font-size:clamp(36px,6vw,86px);line-height:1.05;max-width:850px;margin:0 auto 36px;}
+.intro-skip{position:absolute;right:24px;bottom:24px;padding:12px 18px;color:#f5f1e9;background:#080e19;border:1px solid #c5a572;border-radius:8px;}
+.intro-breaking .intro-copy{opacity:0;pointer-events:none;}
+.intro-breaking .intro-shards i{animation:intro-shatter 1.25s cubic-bezier(.2,.7,.3,1) var(--delay) both;}
+@keyframes intro-shatter{0%{border-color:#e4cfa4;filter:brightness(1.7)} 18%{transform:translateZ(10px);opacity:1} 100%{transform:translate3d(var(--dx),var(--dy),350px) rotate3d(1,1,0,var(--spin));opacity:0}}
+@media(prefers-reduced-motion:reduce){.intro-breaking .intro-shards i{animation:none;opacity:0}}
+.product-hero{position:relative;isolation:isolate;}
+.product-hero::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(90deg,#080e19d9,transparent 75%);}
+.product-smartpayroll-cloud::before{background:radial-gradient(ellipse at 78% 50%,#315e8026,transparent 48%),linear-gradient(90deg,#080e19d9,transparent 75%);}
+.product-smartpayroll-desktop::before{background:repeating-linear-gradient(90deg,transparent 0 79px,#c5a5720a 80px),linear-gradient(90deg,#080e19d9,transparent 75%);}
+.product-smartpfesic::before{background:radial-gradient(circle at 75% 50%,#c5a57220,transparent 45%),linear-gradient(90deg,#080e19d9,transparent 75%);}
+.product-smartfa::before{background:linear-gradient(0deg,#c5a57218,transparent 50%),linear-gradient(90deg,#080e19d9,transparent 75%);}
+.product-smartpls::before{background:radial-gradient(ellipse at 80% 45%,#486b9829,transparent 40%),linear-gradient(90deg,#080e19d9,transparent 75%);}
+.intro-stage:not(.intro-breaking){background:radial-gradient(ellipse at 50% 30%,#24384d,#080e19 75%);}
+/* Genesis: seamless cosmic entrance, no visible tile grid. */
+.genesis-stage{position:relative;width:100%;height:100%;overflow:hidden;display:grid;place-items:center;perspective:900px;cursor:pointer;background:transparent;}
+.genesis-space{position:absolute;inset:0;background:radial-gradient(ellipse at center,#241b26 0%,#080e19 52%,#03060d 100%);overflow:hidden;}
+.genesis-disk,.genesis-hole,.genesis-halo{position:absolute;left:50%;top:48%;border-radius:50%;transform:translate(-50%,-50%);}
+.genesis-disk{width: min(83vw,105vh);height: min(25vw,32vh);background:repeating-radial-gradient(ellipse,#080e19 0 5%,#a16b36 7%,#ffe0a0 9%,#3c2422 12%);box-shadow:0 0 60px #e6a65a55;transform:translate(-50%,-50%) rotate(-15deg);animation:genesis-disk 2.6s ease-in both;}
+.genesis-hole{width:34vmin;height:34vmin;background:#020309;box-shadow:0 -5px 18px #ffe0a0,0 0 45px #bd793a80;}
+.genesis-halo{width:40vmin;height:40vmin;border:1px solid #e4cfa477;box-shadow:0 0 35px #c5a57244;}
+.genesis-star{position:absolute;left:50%;top:48%;width:3px;height:3px;background:#ffe4ad;border-radius:50%;box-shadow:0 0 8px #ffca72;animation:genesis-infall 1.8s linear var(--delay) infinite;}
+@keyframes genesis-infall{from{transform:rotate(var(--angle)) translateX(var(--radius));opacity:.8}to{transform:rotate(calc(var(--angle) + 110deg)) translateX(12vmin);opacity:0}}
+@keyframes genesis-disk{from{scale:.82;opacity:.5}to{scale:1.15;opacity:1}}
+.genesis-copy{position:relative;text-align:center;padding:20px;align-self:center;text-shadow:0 2px 18px #000;transition:opacity .25s;}
+.genesis-copy img{margin:0 auto 12px;filter:drop-shadow(0 0 14px #e4cfa444)}.genesis-copy p{font-size:15px;letter-spacing:.18em;color:#f5f1e9}.genesis-copy h2{font-size:clamp(30px,5vw,72px);line-height:1.12;margin:20px 0;color:#f5f1e9}.genesis-copy span{font-size:11px;letter-spacing:.23em;color:#e4cfa4}
+.genesis-fracture{position:absolute;inset:0;pointer-events:none;visibility:hidden;}.genesis-fracture i{position:absolute;inset:0;background:radial-gradient(ellipse at center,#fff0bd 0%,#c5a572 8%,#26374d 36%,#080e19 76%);}
+.genesis-breaking .genesis-copy{opacity:0}.genesis-breaking .genesis-space{animation:genesis-reveal .65s ease forwards}.genesis-breaking .genesis-fracture{visibility:visible}.genesis-breaking .genesis-fracture i{animation:genesis-shatter 1.45s cubic-bezier(.2,.6,.3,1) var(--delay) both;}
+@keyframes genesis-reveal{0%{opacity:1}35%{filter:brightness(1.8)}100%{opacity:0}}
+@keyframes genesis-shatter{0%{opacity:1;transform:scale(1)}20%{opacity:.95;transform:translate3d(calc(var(--dx)*.025),calc(var(--dy)*.025),10px)}100%{opacity:0;transform:translate3d(var(--dx),var(--dy),260px) rotate3d(1,1,0,var(--spin))}}
+
+.product-art{position:relative;width:100%;aspect-ratio:1.2;display:grid;place-items:center;perspective:900px;overflow:hidden;}.product-art img{width:100%;height:100%;object-fit:contain;transition:transform .6s cubic-bezier(.2,.7,.2,1);filter:drop-shadow(0 15px 35px #0005);}.product-art:hover img,.product-art:focus-visible img{transform:scale(1.045) rotateY(-5deg);}.product-art[data-active=true] img{transform:scale(.94) rotateY(9deg);}.product-art::after{content:'';position:absolute;inset:0;background:linear-gradient(115deg,transparent 38%,#ffffff0b 48%,transparent 58%);background-size:250% 100%;animation:art-light 8s linear infinite;pointer-events:none;mask-image:radial-gradient(ellipse,#000 15%,transparent 72%);}@keyframes art-light{to{background-position:-250% 0}}
+@media(prefers-reduced-motion:reduce){.product-art img{transition:none;transform:none!important}.product-art::after{animation:none}}
+/* M12 product-only editorial system. */
+.living-page{--living-accent:#82baff;--living-rgb:100,160,255}.living-smartpayroll-desktop{--living-accent:#bba0f1;--living-rgb:155,110,230}.living-smartpfesic{--living-accent:#77d9b4;--living-rgb:70,190,150}.living-smartfa{--living-accent:#e4cfa4;--living-rgb:197,165,114}.living-smartpls{--living-accent:#82dce8;--living-rgb:70,190,210}.living-page .product-hero{background:radial-gradient(ellipse at 80% 45%,rgba(var(--living-rgb),.16),transparent 55%),#080e19!important;padding-block:clamp(64px,9vw,130px)}.living-page .living-title{font-size:clamp(2.5rem,5vw,5rem);line-height:1.04;letter-spacing:-.055em;overflow-wrap:anywhere}.living-page .living-kicker{color:var(--living-accent);font-size:11px;letter-spacing:.17em;text-transform:uppercase;font-weight:600}.living-visual{position:relative;min-width:0;padding:32px 12px 42px;perspective:1200px}.living-window{position:relative;overflow:hidden;border:1px solid rgba(var(--living-rgb),.38);border-radius:15px;background:#111c2c;box-shadow:0 35px 85px #0009,0 0 65px rgba(var(--living-rgb),.10);transform-origin:center}.living-toolbar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px 16px;border-bottom:1px solid #ffffff12;font-size:11px;color:#c8d2e2}.living-dots{color:#c5a572;letter-spacing:2px;font-size:9px}.living-shot{display:block;width:100%;height:auto}.living-workspace{display:grid;grid-template-columns:34% 1fr;min-height:300px}.living-workspace aside{padding:16px 10px;border-right:1px solid #ffffff12;background:#0c1523;color:var(--living-accent)}.living-workspace aside button{display:block;text-align:left;width:100%;font-size:11px;line-height:1.4;padding:10px 8px;margin-top:6px;border-radius:6px;color:#b8c4d6}.living-workspace aside button[aria-pressed=true]{background:rgba(var(--living-rgb),.15);color:var(--living-accent)}.living-detail{padding:22px 18px;color:#f5f1e9;min-width:0}.living-detail h3{font-size:clamp(17px,2vw,25px);line-height:1.2;margin:12px 0}.living-detail p{font-size:12px;line-height:1.6;color:#aab8cc}.living-lines{display:grid;gap:8px;margin:22px 0}.living-lines div{height:5px;background:#ffffff0a;border-radius:4px}.living-lines i{display:block;height:100%;background:linear-gradient(90deg,rgba(var(--living-rgb),.25),var(--living-accent));border-radius:4px}.living-check{display:flex;align-items:flex-start;gap:7px;font-size:11px;color:#c5d0df;margin-top:9px}.living-check svg{flex-shrink:0;color:var(--living-accent)}.living-float{position:relative;margin:-12px 0 0 auto;width:min(85%,320px);padding:18px;border:1px solid #c5a57244;border-radius:10px;background:#142238;box-shadow:0 15px 35px #0007}.living-float strong{display:block;font-size:15px;color:#f5f1e9;margin-top:6px}.living-caption{font-size:11px;color:#aab8cc;margin-top:14px;text-align:right}.living-chapter{padding-top:60px;padding-bottom:24px;border-top:1px solid #c5a57233}.living-chapter span{font-size:11px;letter-spacing:.18em;color:#c5a572}.living-chapter p{font-size:clamp(26px,4vw,46px);color:#f5f1e9;letter-spacing:-.04em;margin-top:12px}.living-page #product-features .card{border-color:#c5a57225;background:linear-gradient(145deg,#142238,#0c1523)!important;padding:28px}.living-page #product-features .icon-tile{color:var(--living-accent);background:rgba(var(--living-rgb),.12)}.living-page #product-features .section-y{padding-top:48px}.living-page .section-y{padding-block:clamp(56px,8vw,110px)}@media(max-width:600px){.living-visual{padding-inline:0}.living-workspace{grid-template-columns:1fr}.living-workspace aside{display:flex;flex-wrap:wrap;gap:4px;border-right:0;border-bottom:1px solid #ffffff12}.living-workspace aside button{width:auto;flex:1 1 40%;margin:0}.living-workspace aside>svg{display:none}.living-detail{padding:18px}.living-page .living-title{font-size:clamp(2rem,9vw,3rem)}}
+
+/* M13: architectural blueprint, opaque SSR cover and coordinated reveal. */
+.blueprint-intro{position:fixed;inset:0;z-index:2147483646;display:grid;place-items:center;isolation:isolate;overflow:hidden;cursor:pointer;color:#f5f1e9;background:radial-gradient(ellipse at 50% 48%,#17263a 0%,#080e19 60%,#050910 100%);outline:none;transition:opacity .85s cubic-bezier(.4,0,.2,1);}
+.blueprint-grid{position:absolute;inset:0;background-image:linear-gradient(#c5a5720b 1px,transparent 1px),linear-gradient(90deg,#c5a5720b 1px,transparent 1px);background-size:48px 48px;mask-image:radial-gradient(ellipse,#000 15%,transparent 80%);pointer-events:none;}
+.blueprint-frame{position:absolute;inset:clamp(16px,3vw,48px);border:1px solid #c5a57235;pointer-events:none;}
+.blueprint-meta{position:absolute;top:clamp(28px,5vw,70px);left:clamp(28px,5vw,70px);right:clamp(28px,5vw,70px);display:flex;justify-content:center;text-align:center;gap:12px;font-size:9px;letter-spacing:.18em;color:#c5a572;}
+.blueprint-drawing{position:absolute;width:min(92vw,1000px);height:min(82vh,750px);overflow:visible;filter:drop-shadow(0 0 5px #c5a57240);transition:transform .95s cubic-bezier(.3,.1,.2,1),opacity .8s;pointer-events:none;}
+.blueprint-guides{animation:blueprint-fade .7s ease both}.blueprint-ring{animation:blueprint-build .8s ease both;transform-origin:400px 300px;opacity:.72;}
+@keyframes blueprint-build{from{opacity:0;transform:scale(.92)}to{opacity:.72;transform:scale(1)}}@keyframes blueprint-fade{from{opacity:0}to{opacity:.45}}
+.blueprint-copy{position:relative;text-align:center;padding:32px 22px;max-width:95vw;background:radial-gradient(ellipse,#080e19f5 20%,#080e19d9 45%,transparent 75%);animation:blueprint-copy-in .75s .9s both;transition:opacity .3s;}
+.blueprint-copy img{margin:0 auto 14px}.blueprint-copy p{font-size:11px;letter-spacing:.28em;color:#e4cfa4}.blueprint-copy h2{font-size:clamp(26px,4.5vw,58px);font-weight:500;line-height:1.15;letter-spacing:-.045em;margin:16px 0 24px;}.blueprint-enter{font-size:12px;letter-spacing:.09em;color:#e4cfa4;border-bottom:1px solid #c5a572;padding:8px 4px;}.blueprint-enter span{margin-left:12px}.blueprint-skip{position:absolute;bottom:clamp(28px,5vw,70px);right:clamp(28px,5vw,70px);font-size:12px;color:#e4cfa4;padding:10px;}.blueprint-bottom{position:absolute;bottom:clamp(38px,6vw,80px);left:clamp(28px,5vw,70px);font-size:9px;letter-spacing:.18em;color:#c5a572;}.blueprint-intro button:focus-visible{outline:2px solid #e4cfa4;outline-offset:5px;}
+@keyframes blueprint-copy-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.blueprint-opening{opacity:0;pointer-events:none}.blueprint-opening .blueprint-drawing{transform:scale(1.65);opacity:0}.blueprint-opening .blueprint-copy{opacity:0;animation:none}
+body:has(.theme-space .blueprint-intro) .theme-space{z-index:2147483645}body:has(.theme-space .blueprint-intro) .theme-space header,body:has(.theme-space .blueprint-intro) .theme-space footer{visibility:hidden}
+@media(max-width:600px){.blueprint-meta{font-size:8px;letter-spacing:.08em}.blueprint-bottom{display:none}.blueprint-drawing{width:115vw}.blueprint-copy{padding:28px 12px}.blueprint-copy img{width:54px;height:54px}}
+@media(prefers-reduced-motion:reduce){.blueprint-intro{display:none}body:has(.theme-space .blueprint-intro) .theme-space header,body:has(.theme-space .blueprint-intro) .theme-space footer{visibility:visible}}
