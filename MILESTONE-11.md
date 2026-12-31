@@ -1,0 +1,2 @@
+# The Grand Reveal
+Replaces the Genesis intro with a session-only navy curtain reveal (3s automatic trigger, 1.8s opening, keyboard button, skip, reduced motion bypass). Procedural velvet texture and CSS gathering approximation, not a physical cloth simulation. Product planet rendering is disabled; five original vector illustrations use interactive CSS transforms and light sweep, not photorealistic 3D or AI-generated images. Existing screenshots, routes and homepage sphere are retained. No dependencies added. Production build and browser validation pending.

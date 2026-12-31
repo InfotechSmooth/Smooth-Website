@@ -1,0 +1,2 @@
+# Milestone 9
+Home-only session entrance using native modal dialog and CSS perspective fragments (not WebGL glass). Skip, Escape, five-second auto-dismiss and reduced-motion bypass. Five new procedural Three.js product models; shared product layout retained with distinct hero treatments and feature links. Existing homepage sphere unchanged. No dependencies changed. Syntax transpilation checked; full build blocked by offline cache missing zod-validation-error 4.0.2. Browser, visual, accessibility and performance tests pending.

@@ -1,0 +1,2 @@
+# Sphere clarity patch
+Reduces desktop instances from 26,000 to 2,800 and mobile from 9,000 to 1,100. Enlarges facets, uses opaque depth-tested triangles, directional shader shading, removes visible network/core/rim layers, disables bloom, reduces halo, and enables multisampled composer targets. Keeps existing navigation, content and dependency lockfile unchanged. Browser rendering and performance require local verification; no deployment performed.
