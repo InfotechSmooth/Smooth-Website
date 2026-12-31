@@ -427,3 +427,14 @@ html { background:#f8f7f4; }
   .network-core-dot,.quote-dialog[open] { animation:none; }
   .theme-indigo * { scroll-behavior:auto !important; }
 }
+
+/* Keep mobile layouts inside the viewport without trapping vertical scrolling
+   or changing the sticky navigation's scroll container. */
+@media (max-width: 1023px) {
+  html, body { overflow-x: clip; }
+  .theme-indigo, .theme-indigo main { min-width: 0; }
+}
+@media (max-width: 600px) {
+  .prestige-layout { grid-template-columns: minmax(0, 1fr); }
+  .prestige-copy, .prestige-proof > div { min-width: 0; }
+}
