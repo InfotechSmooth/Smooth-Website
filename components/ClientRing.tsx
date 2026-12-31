@@ -311,23 +311,23 @@ function Ring({ clients }: { clients: RingClient[] }) {
         role="group"
         aria-label="Client logos. Drag to rotate, or use the buttons."
       />
-      <div className="mt-2 flex items-center justify-center gap-4">
+      <div className="mt-2 flex min-w-0 items-center justify-center gap-2 sm:gap-4">
         <button
           type="button"
           onClick={() => api.current?.go(-1)}
           aria-label="Previous client"
-          className="rounded-full border border-slate-200 p-2 text-slate-600 transition-colors hover:border-blue-300 hover:text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
+          className="shrink-0 rounded-full border border-slate-200 p-2 text-slate-600 transition-colors hover:border-blue-300 hover:text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
         >
           <ChevronLeft className="h-4 w-4" aria-hidden="true" />
         </button>
-        <p className="min-w-[14rem] text-center text-sm font-medium text-slate-800" aria-live="polite">
+        <p className="min-w-0 flex-1 max-w-[14rem] break-words text-center text-sm font-medium text-slate-800 sm:min-w-[14rem] sm:flex-none sm:max-w-none" aria-live="polite">
           {clients[focused]?.name}
         </p>
         <button
           type="button"
           onClick={() => api.current?.go(1)}
           aria-label="Next client"
-          className="rounded-full border border-slate-200 p-2 text-slate-600 transition-colors hover:border-blue-300 hover:text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
+          className="shrink-0 rounded-full border border-slate-200 p-2 text-slate-600 transition-colors hover:border-blue-300 hover:text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-blue-600"
         >
           <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </button>
